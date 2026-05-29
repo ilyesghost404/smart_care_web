@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérification analyse — {{ patient.fullName }}{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1><i class="ri-stethoscope-line"></i> Vérification d'analyse — {{ patient.fullName }}</h1>
+    <p class="text-muted">Examinez les symptômes rapportés par le patient et décidez si un rendez-vous est nécessaire.</p>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3><i class="ri-chat-3-line"></i> Conversation du patient</h3>
+    </div>
+    <div class="card-body">
+        <div style="max-height: 400px; overflow-y: auto; padding: 1rem; background: var(--bg-base); border-radius: 12px;">
+            {% for msg in messages %}
+                <div style="margin-bottom: 1rem; display: flex; gap: 0.75rem; flex-direction: {{ msg.role == 'user' ? 'row-reverse' : 'row' }};">
+                    <div style="
+                        padding: 0.75rem 1rem;
+                        border-radius: 16px;
+                        max-width: 80%;
+                        font-size: 0.9rem;
+                        line-height: 1.5;
+                        {% if msg.role == 'user' %}
+                            background: linear-gradient(135deg, var(--primary), var(--primary-dark, #4338ca));
+                            color: white;
+                            border-bottom-right-radius: 4px;
+                        {% else %}
+                            background: var(--surface);
+                            border: 1px solid var(--border);
+                            border-bottom-left-radius: 4px;
+                        {% endif %}
+                    ">
+                        {{ msg.content|nl2br }}
+                        {% if msg.metadata and msg.metadata.matches is defined %}
+                            <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(0,0,0,0.1); font-size: 0.8rem;">
+                                <strong>Spécialisation:</strong> {{ msg.metadata.top_specialization|default('N/A') }}<br>
+                                <strong>Urgence:</strong> {{ msg.metadata.max_urgency|default(0) }}/10
+                                {% if msg.metadata.is_emergency %} <span style="color: var(--danger); font-weight: 700;">— URGENT</span>{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="display: flex; gap: 1rem; justify-content: center; padding: 2rem;">
+        <form method="post" style="display: inline;">
+            <input type="hidden" name="action" value="approve">
+            <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+                <i class="ri-check-double-line"></i> Approuver — Planifier rendez-vous
+            </button>
+        </form>
+        <form method="post" style="display: inline;">
+            <input type="hidden" name="action" value="decline">
+            <button type="submit" class="btn btn-secondary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+                <i class="ri-close-line"></i> Refuser — Pas nécessaire
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

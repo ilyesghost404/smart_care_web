@@ -1,0 +1,382 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Patients - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .patients-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .patients-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .patients-hero::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-title-group h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title-group p {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin: 4px 0 0;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-container {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .search-wrapper input:focus {
+            border-color: var(--dark-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(57, 88, 134, 0.1);
+        }
+
+        .filter-btn {
+            background: var(--dark-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .reset-btn {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 24px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .patient-card-shell {
+            background: white;
+            border-radius: 28px;
+            padding: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid #f1f5f9;
+        }
+
+        .table-patients {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .table-patients th {
+            padding: 12px 24px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-patients td {
+            background: #fff;
+            padding: 20px 24px;
+            font-size: 14px;
+            border-top: 1px solid #f8fafc;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .table-patients tr:hover td {
+            background: #fdfdfd;
+        }
+
+        .patient-info { display: flex; align-items: center; gap: 16px; }
+        .patient-avatar { width: 44px; height: 44px; background: #e0f2fe; color: #0ea5e9; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+
+        .btn-action-p {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-action-primary { background: #e0f2fe; color: #0369a1; }
+        .btn-action-secondary { background: #f1f5f9; color: #475569; }
+        .btn-action-danger { background: #fee2e2; color: #b91c1c; }
+
+        .btn-action-p:hover { transform: translateY(-2px); filter: brightness(0.95); }
+
+        .emergency-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .pagination-wrap {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .page-link-p {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .page-link-p.active {
+            background: var(--dark-blue);
+            color: white;
+            border-color: var(--dark-blue);
+        }
+
+        .page-link-p:hover:not(.active) {
+            background: #f1f5f9;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="patients-page">
+    
+    <section class="patients-hero">
+        <div class="hero-title-group">
+            <h1>Mes Patients</h1>
+            <p>Gestion unifiée de votre file active et des dossiers cliniques.</p>
+        </div>
+        <div class="hero-actions">
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('patients_new') }}" class="primary-button" style="background: white; color: var(--dark-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                    <i class="ri-user-add-line"></i> Ajouter un patient
+                </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="search-container">
+        <form action="{{ path('patients_index') }}" method="get" style="display: flex; flex: 1; gap: 16px; align-items: center;">
+            <div class="search-wrapper">
+                <i class="ri-search-line"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Rechercher par nom, email ou téléphone...">
+            </div>
+            <button type="submit" class="filter-btn">Filtrer</button>
+            <a href="{{ path('patients_index') }}" class="reset-btn">Réinitialiser</a>
+        </form>
+    </div>
+
+    <div class="patient-card-shell">
+        {% if patients is not empty %}
+            <div style="overflow-x: auto;">
+                <table class="table-patients">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Contact d'urgence</th>
+                            <th>Médecins Assignés</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in patients %}
+                            <tr>
+                                <td>
+                                    <div class="patient-info">
+                                        <div class="patient-avatar">{{ p.user.firstName|slice(0,1) }}</div>
+                                        <div>
+                                            <div style="font-weight: 800; color: #1e293b;">{{ p.user.fullName }}</div>
+                                            <div style="font-size: 12px; color: #64748b; font-weight: 600;">{{ p.user.email }}</div>
+                                            
+                                            {% if activeAlerts is defined and activeAlerts is not empty %}
+                                                {% set myAlert = null %}
+                                                {% for a in activeAlerts %}
+                                                    {% if p.user.fullName in a.content and myAlert is null %}
+                                                        {% set myAlert = a %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if myAlert is not null %}
+                                                    <div style="margin-top: 8px;">
+                                                        <a href="{{ myAlert.actionUrl }}" target="_blank" class="emergency-pill">
+                                                            <i class="ri-alarm-warning-fill"></i> ALERTE GPS
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: #475569;">{{ p.emergencyContact|default('Non renseigné') }}</div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                                        {% for doc in p.doctors %}
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <div style="width: 28px; height: 28px; border-radius: 8px; background: #e0f2fe; color: #0369a1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; flex-shrink: 0;">
+                                                    {{ doc.user.firstName|slice(0,1)|upper }}
+                                                </div>
+                                                <div>
+                                                    <div style="font-size: 12px; font-weight: 800; color: #1e293b;">Dr. {{ doc.user.fullName }}</div>
+                                                    <div style="font-size: 10px; color: #64748b; font-weight: 600;">{{ doc.specialization }}</div>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <span style="color: #cbd5e1; font-size: 11px; font-weight: 600; font-style: italic;"><i class="ri-user-unfollow-line"></i> Aucun médecin assigné</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                                        {% if is_granted('ROLE_DOCTOR') %}
+                                            <a href="{{ path('patient_care_medical_file', {patientRecord: p.id}) }}" class="btn-action-p btn-action-primary">
+                                                <i class="ri-stethoscope-line"></i> Dossier
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if is_granted('ROLE_STAFF') %}
+                                            <a href="{{ path('patients_assign_doctor', {id: p.id}) }}" class="btn-action-p btn-action-secondary">
+                                                <i class="ri-user-add-line"></i> Assigner
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if is_granted('ROLE_ADMIN') %}
+                                            <a href="{{ path('patients_edit', {id: p.id}) }}" class="btn-action-p btn-action-secondary">Modifier</a>
+                                            <form action="{{ path('patients_delete', {id: p.id}) }}" method="post" style="margin:0;">
+                                                <button type="submit" class="btn-action-p btn-action-danger" onclick="return confirm('Supprimer ce patient ?')">Supprimer</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 80px 0;">
+                <div style="width: 80px; height: 80px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                    <i class="ri-user-search-line" style="font-size: 32px; color: #94a3b8;"></i>
+                </div>
+                <h4 style="margin: 0; color: #1e293b; font-weight: 800;">Aucun patient trouvé</h4>
+                <p style="margin: 8px 0 0; color: #64748b; font-size: 0.9rem;">Essayez d'ajuster vos critères de recherche.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if maxPages > 1 %}
+        <div class="pagination-wrap">
+            <a href="{{ path('patients_index', {q: query, page: currentPage - 1}) }}" class="page-link-p {% if currentPage == 1 %}disabled{% endif %}" {% if currentPage == 1 %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                <i class="ri-arrow-left-s-line"></i>
+            </a>
+            
+            {% for i in 1..maxPages %}
+                <a href="{{ path('patients_index', {q: query, page: i}) }}" class="page-link-p {% if i == currentPage %}active{% endif %}">{{ i }}</a>
+            {% endfor %}
+            
+            <a href="{{ path('patients_index', {q: query, page: currentPage + 1}) }}" class="page-link-p {% if currentPage == maxPages %}disabled{% endif %}" {% if currentPage == maxPages %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                <i class="ri-arrow-right-s-line"></i>
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

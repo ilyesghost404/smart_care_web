@@ -1,0 +1,270 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assigner Médecin — {{ patient.user.fullName }} - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1><i class="ri-mind-map" style="opacity: 0.8;"></i> Assignation Médicale</h1>
+                <p>Associez le praticien idéal pour <strong>{{ patient.user.fullName }}</strong> grâce au moteur de recommandation intelligent.</p>
+            </div>
+            <a href="{{ path('patients_index') }}" class="btn-modern-cancel" style="background: rgba(255,255,255,0.15); border: none; color: white !important; border-radius: 14px;">
+                <i class="ri-arrow-left-line"></i> Retour
+            </a>
+        </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 28px; align-items: start;">
+        
+        <!-- LEFT: FORM + ASSIGNED DOCTORS -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+
+            <div class="modern-card-container">
+                <h3 class="form-section-title-p">
+                    <i class="ri-stethoscope-line" style="color: var(--primary);"></i> Nouvelle Assignation
+                </h3>
+
+                <form action="{{ path('patients_assign_doctor', {id: patient.id}) }}" method="post" id="assignDocForm">
+                    <div class="input-group-modern">
+                        <label class="label-modern" for="doctor_id">Sélectionner un Médecin</label>
+                        <select name="doctor_id" id="doctor_id" class="input-p-modern select2" required>
+                            <option value="">-- Rechercher ou sélectionner un médecin --</option>
+                            {% for doctor in doctors %}
+                                {% set already_assigned = false %}
+                                {% for assigned_doc in patient.doctors %}
+                                    {% if assigned_doc.id == doctor.id %}
+                                        {% set already_assigned = true %}
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if not already_assigned %}
+                                    <option value="{{ doctor.id }}">
+                                        Dr. {{ doctor.user.fullName }} — {{ doctor.specialization }}
+                                        {% if doctor.services|length > 0 %}
+                                            ({% for service in doctor.services %}{{ service.name }}{% if not loop.last %}, {% endif %}{% endfor %})
+                                        {% endif %}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-modern-save" style="width: 100%; justify-content: center; margin-top: 8px;">
+                        <i class="ri-link"></i> Confirmer l'Assignation
+                    </button>
+                </form>
+            </div>
+
+            {% if patient.doctors|length > 0 %}
+            <div class="modern-card-container">
+                <h3 class="form-section-title-p" style="margin-bottom: 20px;">
+                    <i class="ri-team-line" style="color: var(--primary);"></i> Équipe Médicale Actuelle
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for doctor in patient.doctors %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border-radius: 16px; padding: 14px 18px; border: 1px solid #eef2f6; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--dark-blue)'; this.style.background='white';" onmouseout="this.style.borderColor='#eef2f6'; this.style.background='#f8fafc';">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; border-radius: 12px; background: var(--primary-light, #dbeafe); color: var(--dark-blue); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;">
+                                    {{ doctor.user.firstName|slice(0,1)|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 14px; color: #1e293b;">Dr. {{ doctor.user.fullName }}</div>
+                                    <div style="font-size: 11px; color: #64748b; font-weight: 600;">{{ doctor.specialization }}</div>
+                                </div>
+                            </div>
+                            <span style="background: #ecfdf5; color: #059669; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 5px 10px; border-radius: 8px; letter-spacing: 0.5px;">Actif</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- RIGHT: RECOMMENDATION PANEL -->
+        <div style="position: sticky; top: 100px;">
+            <div style="background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(99,102,241,0.15); border-radius: 32px; padding: 32px; box-shadow: 0 20px 60px rgba(99,102,241,0.08);">
+                
+                <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 28px;">
+                    <div style="width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; animation: ai-pulse 2.5s infinite ease-in-out;">
+                        <i class="ri-magic-line"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 15px; font-weight: 900; color: #1e293b;">Smart Recommandations IA</div>
+                        <div style="font-size: 11px; color: #6366f1; font-weight: 700;">Analyse automatique pour {{ patient.user.fullName }}</div>
+                    </div>
+                </div>
+
+                <div id="recLoading" style="text-align: center; padding: 40px 20px;">
+                    <div style="width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px;"></div>
+                    <p style="font-size: 12px; color: #64748b; font-weight: 700;">Analyse de l'historique des consultations et des charges de travail...</p>
+                </div>
+
+                <div id="recContent" style="display: none;">
+                    <div id="histSection">
+                        <div style="font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                            <i class="ri-history-line"></i> Suivi médical — Historique des consultations
+                        </div>
+                        <div id="histList"></div>
+                    </div>
+
+                    <div style="height: 1px; background: #f1f5f9; margin: 24px 0;"></div>
+
+                    <div id="freeSection">
+                        <div style="font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                            <i class="ri-equalizer-line"></i> Équilibrage de charge — Médecins disponibles
+                        </div>
+                        <div id="freeList"></div>
+                    </div>
+                </div>
+
+                <div id="recError" style="display: none; text-align: center; padding: 30px; color: #94a3b8;">
+                    <i class="ri-wifi-off-line" style="font-size: 36px;"></i>
+                    <p style="margin-top: 10px; font-size: 12px; font-weight: 700;">Moteur indisponible.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+@keyframes ai-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99,102,241,0.3); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(99,102,241,0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.rec-doc-card {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.rec-doc-card:hover {
+    border-color: #6366f1;
+    transform: translateX(5px);
+    box-shadow: 0 6px 20px rgba(99,102,241,0.12);
+}
+.rec-doc-card.selected {
+    border: 2px solid #6366f1;
+    background: #eef2ff;
+    box-shadow: 0 6px 20px rgba(99,102,241,0.15);
+}
+.rec-avatar {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    flex-shrink: 0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const patientUserId = "{{ patientUserId }}";
+    const doctorSelect = document.getElementById('doctor_id');
+    const recLoading = document.getElementById('recLoading');
+    const recContent = document.getElementById('recContent');
+    const recError = document.getElementById('recError');
+    const histList = document.getElementById('histList');
+    const freeList = document.getElementById('freeList');
+
+    if (!patientUserId || patientUserId === '') {
+        recLoading.style.display = 'none';
+        recError.style.display = 'block';
+        return;
+    }
+
+    fetch(`/receptionists/api/recommend-doctors/${patientUserId}`)
+        .then(r => r.json())
+        .then(data => {
+            recLoading.style.display = 'none';
+            recContent.style.display = 'block';
+
+            // Populate history section
+            histList.innerHTML = '';
+            if (data.history.length === 0) {
+                histList.innerHTML = '<p style="font-size: 12px; color: #94a3b8; font-style: italic; padding: 8px 0;">Aucune consultation antérieure enregistrée pour ce patient.</p>';
+            } else {
+                data.history.forEach(doc => histList.appendChild(createCard(doc, 'history')));
+            }
+
+            // Populate workload section
+            freeList.innerHTML = '';
+            if (data.available.length === 0) {
+                freeList.innerHTML = '<p style="font-size: 12px; color: #94a3b8; font-style: italic; padding: 8px 0;">Aucun médecin disponible trouvé.</p>';
+            } else {
+                data.available.forEach(doc => freeList.appendChild(createCard(doc, 'workload')));
+            }
+        })
+        .catch(() => {
+            recLoading.style.display = 'none';
+            recError.style.display = 'block';
+        });
+
+    function createCard(doc, type) {
+        const card = document.createElement('div');
+        card.className = 'rec-doc-card';
+
+        const isHistory = type === 'history';
+        const avatarBg = isHistory ? '#e0f2fe' : '#ecfdf5';
+        const avatarColor = isHistory ? '#0284c7' : '#059669';
+        const iconName = isHistory ? 'ri-history-line' : 'ri-dashboard-line';
+        const badgeBg = isHistory ? '#dbeafe' : '#d1fae5';
+        const badgeColor = isHistory ? '#1d4ed8' : '#065f46';
+        const badgeText = isHistory ? 'Historique' : 'Disponible';
+
+        const firstLetter = (doc.name || '?').charAt(0).toUpperCase();
+
+        card.innerHTML = `
+            <div class="rec-avatar" style="background: ${avatarBg}; color: ${avatarColor};">
+                <i class="${iconName}"></i>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 800; color: #1e293b; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Dr. ${doc.name}</div>
+                <div style="font-size: 11px; color: #64748b; font-weight: 600;">${doc.spec}</div>
+                <div style="font-size: 10px; color: #6366f1; font-weight: 700; margin-top: 3px;"><i class="ri-information-fill"></i> ${doc.reason}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;">
+                <span style="background: ${badgeBg}; color: ${badgeColor}; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">${badgeText}</span>
+                <i class="ri-corner-down-left-line" style="color: #94a3b8; font-size: 14px;"></i>
+            </div>
+        `;
+
+        card.addEventListener('click', () => {
+            // Try to select matching option in the select2 dropdown
+            const docIdStr = String(doc.id);
+            let matched = false;
+            for (const opt of doctorSelect.options) {
+                if (opt.value === docIdStr) {
+                    $(doctorSelect).val(docIdStr).trigger('change');
+                    matched = true;
+                    break;
+                }
+            }
+
+            // Visual feedback
+            document.querySelectorAll('.rec-doc-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+
+            if (matched) {
+                const formCard = document.getElementById('assignDocForm');
+                formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                doctorSelect.closest('.input-group-modern').style.transform = 'scale(1.02)';
+                setTimeout(() => { doctorSelect.closest('.input-group-modern').style.transform = 'scale(1)'; }, 400);
+            }
+        });
+
+        return card;
+    }
+});
+</script>
+{% endblock %}

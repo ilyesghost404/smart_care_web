@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div style="max-width: 600px; margin: 0 auto; padding: 2rem 0;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+        <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">New Clinical Entry</h1>
+        <p style="color: var(--text-muted);">Adding a professional diagnosis for <strong>{{ patient.fullName }}</strong>.</p>
+    </div>
+
+    <div class="card">
+        {{ form_start(form) }}
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.5rem;">Diagnosis / Problem</label>
+                {{ form_widget(form.diagnosis) }}
+                <small style="color: var(--text-muted);">Brief summary of the medical finding.</small>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.5rem;">Clinical Notes</label>
+                {{ form_widget(form.notes) }}
+                <small style="color: var(--text-muted);">Detailed observations, exam findings, or treatment plans.</small>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem;">Save Record</button>
+                <a href="{{ path('patient_care_medical_file', {patientRecord: patientRecord.id}) }}" class="btn btn-secondary" style="flex: 1; text-align: center; padding: 1rem;">Cancel</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

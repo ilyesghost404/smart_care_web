@@ -1,0 +1,417 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'appts.banner_title'|trans }} - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .appointments-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .appointments-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .appointments-hero::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-title-group h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title-group p {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin: 4px 0 0;
+        }
+
+        .hero-stats-strip {
+            display: flex;
+            gap: 24px;
+        }
+
+        .hero-stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .hero-stat-item strong { display: block; font-size: 1.4rem; font-weight: 900; }
+        .hero-stat-item span { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6; font-weight: 700; }
+
+        .filter-container {
+            background: white;
+            padding: 24px;
+            border-radius: 28px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.03);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .filter-form-wrap {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-box-modern {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-box-modern i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .search-box-modern input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .search-box-modern input:focus {
+            border-color: var(--dark-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(57, 88, 134, 0.1);
+            outline: none;
+        }
+
+        .select-modern, .date-modern {
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .btn-filter-go {
+            background: var(--dark-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-filter-go:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .table-card-premium {
+            background: white;
+            border-radius: 32px;
+            padding: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid #f1f5f9;
+        }
+
+        .table-rdv {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .table-rdv th {
+            padding: 12px 24px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-rdv td {
+            background: #fff;
+            padding: 20px 24px;
+            font-size: 14px;
+            border-top: 1px solid #f8fafc;
+            border-bottom: 1px solid #f8fafc;
+            vertical-align: middle;
+        }
+
+        .table-rdv tr:hover td { background: #fdfdfd; }
+
+        .time-badge {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-date { font-weight: 800; color: #1e293b; }
+        .time-hour { font-size: 12px; color: #0ea5e9; font-weight: 700; margin-top: 2px; }
+
+        .status-pill-modern {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-pill-pending { background: #fff7ed; color: #c2410c; }
+        .status-pill-confirmed { background: #ecfdf5; color: #047857; }
+        .status-pill-cancelled { background: #fef2f2; color: #b91c1c; }
+        .status-pill-doctor_verified { background: #eef2ff; color: #4338ca; }
+
+        .risk-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 11px;
+        }
+
+        .risk-high { background: #fee2e2; color: #b91c1c; }
+        .risk-low { background: #f0fdf4; color: #15803d; }
+
+        .btn-action-rdv {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn-rdv-edit { background: #f1f5f9; color: #475569; }
+        .btn-rdv-confirm { background: #dcfce7; color: #15803d; }
+        .btn-rdv-delete { background: #fee2e2; color: #b91c1c; }
+
+        .btn-action-rdv:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        .pagination-container {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .page-btn-rdv {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .page-btn-rdv.active {
+            background: var(--dark-blue);
+            color: white;
+            border-color: var(--dark-blue);
+        }
+
+        .page-btn-rdv:hover:not(.active) { background: #f1f5f9; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="appointments-page">
+    
+    <section class="appointments-hero">
+        <div class="hero-title-group">
+            <h1><i class="ri-calendar-check-line"></i> {{ 'appts.banner_title'|trans }}</h1>
+            <p>{{ 'appts.banner_sub'|trans }}</p>
+        </div>
+        <div class="hero-stats-strip">
+            <div class="hero-stat-item">
+                <strong>{{ appointments|length }}</strong>
+                <span>Rendez-vous</span>
+            </div>
+            <div class="hero-stat-item">
+                <strong>{{ filters.status ? ('status.' ~ filters.status)|trans : 'Tout' }}</strong>
+                <span>Filtre actif</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="filter-container">
+        <form action="{{ path('appointments_index') }}" method="get" class="filter-form-wrap">
+            <div class="search-box-modern">
+                <i class="ri-search-2-line"></i>
+                <input type="text" name="q" value="{{ filters.query }}" placeholder="{{ 'appts.search_placeholder'|trans }}">
+            </div>
+            
+            <select name="status" class="select-modern">
+                <option value="">{{ 'appts.select_all_stats'|trans }}</option>
+                <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>{{ 'status.pending'|trans }}</option>
+                <option value="doctor_verified" {% if filters.status == 'doctor_verified' %}selected{% endif %}>{{ 'status.doctor_verified'|trans }}</option>
+                <option value="confirmed" {% if filters.status == 'confirmed' %}selected{% endif %}>{{ 'status.confirmed'|trans }}</option>
+                <option value="cancelled" {% if filters.status == 'cancelled' %}selected{% endif %}>{{ 'status.cancelled'|trans }}</option>
+            </select>
+
+            <input type="date" name="date" value="{{ filters.date }}" class="date-modern">
+
+            <button type="submit" class="btn-filter-go">Filtrer</button>
+            <a href="{{ path('appointments_index') }}" class="reset-btn">Reset</a>
+        </form>
+
+        <div style="display: flex; gap: 12px; align-items: center; border-left: 1px solid #f1f5f9; padding-left: 16px;">
+            <a href="{{ path('appointments_calendar') }}" class="page-btn-rdv" title="Calendrier"><i class="ri-calendar-2-line"></i></a>
+            <a href="{{ path('appointments_new') }}" class="btn-filter-go" style="display: flex; align-items: center; gap: 8px;">
+                <i class="ri-add-line"></i> Nouveau RDV
+            </a>
+        </div>
+    </div>
+
+    <div class="table-card-premium">
+        {% if appointments is not empty %}
+            <div style="overflow-x: auto;">
+                <table class="table-rdv">
+                    <thead>
+                        <tr>
+                            <th>Date & Heure</th>
+                            <th>Patient</th>
+                            <th>Médecin</th>
+                            <th>Urgence</th>
+                            <th>Risque IA</th>
+                            <th>Statut</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in appointments %}
+                            <tr>
+                                <td>
+                                    <div class="time-badge">
+                                        <span class="time-date">{{ a.appointmentDate|date('d M Y') }}</span>
+                                        <span class="time-hour">{{ a.appointmentTime|date('H:i') }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 36px; height: 36px; background: #f0f9ff; color: #0369a1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">
+                                            {{ a.patient.firstName|slice(0,1) }}
+                                        </div>
+                                        <strong style="color: #1e293b;">{{ a.patient.fullName }}</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 600; color: #475569;">{{ a.doctor ? 'Dr. ' ~ a.doctor.lastName : 'En attente' }}</span>
+                                </td>
+                                <td>
+                                    {% set u_class = 'urgency-green' %}
+                                    {% if a.urgencyLevel == 'CRITICAL' %}{% set u_class = 'urgency-red' %}
+                                    {% elseif a.urgencyLevel == 'HIGH' %}{% set u_class = 'urgency-orange' %}{% endif %}
+                                    <span class="urgency-badge {{ u_class }}" style="padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase;">
+                                        {{ ('urgency.' ~ a.urgencyLevel)|trans }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% set risk = a.cancellationRiskScore|default(0)|round %}
+                                    <span class="risk-badge {{ risk > 15 ? 'risk-high' : 'risk-low' }}">
+                                        {{ risk > 15 ? 'CRITIQUE' : 'STABLE' }} ({{ risk }}%)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-pill-modern status-pill-{{ a.status }}">
+                                        <i class="ri-checkbox-blank-circle-fill" style="font-size: 8px;"></i>
+                                        {{ ('status.' ~ a.status)|trans }}
+                                    </span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                                        {% if is_granted('ROLE_STAFF') %}
+                                            <a href="{{ path('appointments_edit', {id: a.id}) }}" class="btn-action-rdv btn-rdv-edit" title="Modifier"><i class="ri-edit-line"></i></a>
+                                            
+                                            {% if a.status == 'pending' or a.status == 'doctor_verified' %}
+                                                <form action="{{ path('appointments_approve', {id: a.id}) }}" method="post" style="margin:0;">
+                                                    <button type="submit" class="btn-action-rdv btn-rdv-confirm" title="Approuver"><i class="ri-check-line"></i></button>
+                                                </form>
+                                            {% endif %}
+
+                                            <form action="{{ path('appointments_delete', {id: a.id}) }}" method="post" style="margin:0;">
+                                                <button type="submit" class="btn-action-rdv btn-rdv-delete" onclick="return confirm('Supprimer ce RDV ?')" title="Supprimer"><i class="ri-delete-bin-line"></i></button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 80px 0;">
+                <i class="ri-calendar-line" style="font-size: 56px; color: #cbd5e1; display: block; margin-bottom: 20px;"></i>
+                <h4 style="color: #1e293b; font-weight: 800; margin: 0;">Aucun rendez-vous trouvé</h4>
+                <p style="color: #64748b; font-size: 0.9rem; margin-top: 8px;">Ajustez vos filtres ou créez une nouvelle consultation.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if maxPages > 1 %}
+        <div class="pagination-container">
+            <a href="{{ path('appointments_index', filters|merge({page: currentPage - 1})) }}" class="page-btn-rdv {% if currentPage == 1 %}disabled{% endif %}" {% if currentPage == 1 %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                <i class="ri-arrow-left-s-line"></i>
+            </a>
+            
+            {% for i in 1..maxPages %}
+                <a href="{{ path('appointments_index', filters|merge({page: i})) }}" class="page-btn-rdv {% if i == currentPage %}active{% endif %}">{{ i }}</a>
+            {% endfor %}
+            
+            <a href="{{ path('appointments_index', filters|merge({page: currentPage + 1})) }}" class="page-btn-rdv {% if currentPage == maxPages %}disabled{% endif %}" {% if currentPage == maxPages %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                <i class="ri-arrow-right-s-line"></i>
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

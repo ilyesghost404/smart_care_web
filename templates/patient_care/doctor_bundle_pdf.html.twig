@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('fr') }}" dir="{{ lang|default('fr') == 'ar' ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            /* Use system fonts to avoid network errors (wkhtmltopdf HostNotFoundError) */
+            font-family: {{ lang|default('fr') == 'ar' ? "'Arial', 'Times New Roman', serif" : "'Segoe UI', 'Helvetica', 'Arial', sans-serif" }};
+            color: #1f2937;
+            font-size: 12px;
+            line-height: 1.45;
+            direction: {{ lang|default('fr') == 'ar' ? 'rtl' : 'ltr' }};
+            text-align: {{ lang|default('fr') == 'ar' ? 'right' : 'left' }};
+        }
+        .header {
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1d4ed8;
+            margin: 0 0 6px;
+        }
+        .meta {
+            font-size: 11px;
+            color: #4b5563;
+        }
+        .section {
+            margin-top: 18px;
+            page-break-inside: avoid;
+        }
+        .section h2 {
+            font-size: 15px;
+            margin: 0 0 10px;
+            color: #0f172a;
+            background: #eff6ff;
+            padding: 8px 12px;
+            border-{{ lang|default('fr') == 'ar' ? 'right' : 'left' }}: 4px solid #2563eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 10px;
+            vertical-align: top;
+            text-align: {{ lang|default('fr') == 'ar' ? 'right' : 'left' }};
+            word-wrap: break-word;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #334155;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .empty {
+            padding: 12px;
+            background: #f9fafb;
+            border: 1px dashed #cbd5e1;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <p class="title">{{ labels.title }}</p>
+        <div class="meta">
+            <strong>{{ labels.patient }}:</strong> {{ patient_name }}<br>
+            <strong>{{ labels.doctor }}:</strong> Dr. {{ doctor_name }}<br>
+            <strong>{{ labels.generated_at }}:</strong> {{ generated_at|date('d/m/Y H:i') }}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>{{ labels.records_title }}</h2>
+        {% if records is empty %}
+            <div class="empty">{{ labels.records_empty }}</div>
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">{{ labels.date }}</th>
+                        <th style="width: 30%;">{{ labels.diagnosis }}</th>
+                        <th style="width: 50%;">{{ labels.notes }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                        <tr>
+                            <td>{{ r.created_at }}</td>
+                            <td>{{ r.diagnosis }}</td>
+                            <td>{{ r.notes }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>{{ labels.prescriptions_title }}</h2>
+        {% if prescriptions is empty %}
+            <div class="empty">{{ labels.prescriptions_empty }}</div>
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">{{ labels.date }}</th>
+                        <th style="width: 26%;">{{ labels.medication }}</th>
+                        <th style="width: 16%;">{{ labels.dosage }}</th>
+                        <th style="width: 40%;">{{ labels.instructions }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prescriptions %}
+                        <tr>
+                            <td>{{ p.issued_at }}</td>
+                            <td>{{ p.medication }}</td>
+                            <td>{{ p.dosage }}</td>
+                            <td>{{ p.instructions }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>{{ labels.documents_title }}</h2>
+        {% if documents is empty %}
+            <div class="empty">{{ labels.documents_empty }}</div>
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">{{ labels.date }}</th>
+                        <th style="width: 45%;">{{ labels.file_name }}</th>
+                        <th style="width: 15%;">{{ labels.mime_type }}</th>
+                        <th style="width: 20%;">{{ labels.status }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in documents %}
+                        <tr>
+                            <td>{{ d.created_at }}</td>
+                            <td>{{ d.file_name }}</td>
+                            <td>{{ d.mime_type }}</td>
+                            <td>{{ d.status }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</body>
+</html>
+

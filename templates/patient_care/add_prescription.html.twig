@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div style="max-width: 700px; margin: 0 auto; padding: 2rem 0;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+        <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">New Prescription</h1>
+        <p style="color: var(--text-muted);">Issue a medication for <strong>{{ patient.fullName }}</strong>.</p>
+        {% if record %}
+            <div style="margin-top: 1rem; padding: 0.5rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.5rem; display: inline-block;">
+                <span style="color: #166534; font-weight: 700;">Linked Diagnosis:</span> {{ record.diagnosis }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        {{ form_start(form) }}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label style="font-weight: 700; color: var(--text-main);">Medication Name</label>
+                    {{ form_widget(form.medication) }}
+                </div>
+                <div class="form-group">
+                    <label style="font-weight: 700; color: var(--text-main);">Dosage</label>
+                    {{ form_widget(form.dosage) }}
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="font-weight: 700; color: var(--text-main);">Specific Instructions</label>
+                {{ form_widget(form.instructions) }}
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1; padding: 1rem; font-weight: 700;"><i class="ri-check-line"></i> Issue Prescription</button>
+                <a href="{{ path('patient_care_medical_file', {patientRecord: patientRecord.id}) }}" class="btn btn-secondary" style="flex: 1; text-align: center; padding: 1rem;">Cancel</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

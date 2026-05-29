@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Profil Patient - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Créer un Dossier Patient</h1>
+        <p>Renseignez les informations médicales de base et l'état civil pour initier le suivi clinique.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-user-settings-line" style="color: var(--primary);"></i> Liaison de Compte
+            </h3>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Sélectionner le Compte Utilisateur</label>
+                {{ form_widget(form.user, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.user) }}</div>
+                <small style="display: block; margin-top: 8px; color: #64748b; font-style: italic;">Seuls les utilisateurs ayant le rôle Patient sont listés ici.</small>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Médecins traitants initialement assignés</label>
+                {{ form_widget(form.doctors, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.doctors) }}</div>
+            </div>
+
+            <h3 class="form-section-title-p" style="margin-top: 40px;">
+                <i class="ri-file-list-2-line" style="color: var(--primary);"></i> Informations Civiles & Médicales
+            </h3>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Date de Naissance</label>
+                    {{ form_widget(form.dateOfBirth, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.dateOfBirth) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Contact d'Urgence</label>
+                    {{ form_widget(form.emergencyContact, {'attr': {'class': 'input-p-modern', 'placeholder': 'Nom & Numéro...'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.emergencyContact) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Adresse Complète</label>
+                {{ form_widget(form.address, {'attr': {'class': 'input-p-modern', 'placeholder': 'Rue, Code Postal, Ville...'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.address) }}</div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('patients_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-save-2-line"></i> Sauvegarder le Profil
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

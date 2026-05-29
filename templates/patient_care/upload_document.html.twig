@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div style="max-width: 600px; margin: 0 auto; padding: 2rem 0;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+        <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Upload Document</h1>
+        <p style="color: var(--text-muted);">Upload a report, scan, or test result for <strong>{{ patient.fullName }}</strong>.</p>
+    </div>
+
+    <div class="card">
+        {{ form_start(form) }}
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.5rem;">File (PDF or Image)</label>
+                {{ form_widget(form.file) }}
+                <div style="color: red; font-size: 0.8rem;">{{ form_errors(form.file) }}</div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.5rem;">Category</label>
+                {{ form_widget(form.ai_category) }}
+                <small style="color: var(--text-muted);">Example: Blood Test, X-Ray, Referral</small>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem; font-weight: 700;"><i class="ri-upload-cloud-line"></i> Upload File</button>
+                {% if is_granted('ROLE_DOCTOR') %}
+                    <a href="{{ path('patient_care_medical_file', {patientRecord: patientRecord.id}) }}" class="btn btn-secondary" style="flex: 1; text-align: center; padding: 1rem;">Cancel</a>
+                {% else %}
+                    <a href="{{ path('patient_care_my_health') }}" class="btn btn-secondary" style="flex: 1; text-align: center; padding: 1rem;">Cancel</a>
+                {% endif %}
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

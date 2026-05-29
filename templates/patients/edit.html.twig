@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Dossier Patient - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Mise à jour du Dossier</h1>
+        <p>Actualisez les coordonnées et informations de base pour le suivi médical.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-user-settings-line" style="color: var(--primary);"></i> Liaison Utilisateur
+            </h3>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Patient concerné</label>
+                {{ form_widget(form.user, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.user) }}</div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Médecins Suivants</label>
+                {{ form_widget(form.doctors, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.doctors) }}</div>
+            </div>
+
+            <h3 class="form-section-title-p" style="margin-top: 40px;">
+                <i class="ri-heart-pulse-line" style="color: var(--primary);"></i> Détails Médicaux & Adresse
+            </h3>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Date de Naissance</label>
+                    {{ form_widget(form.dateOfBirth, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.dateOfBirth) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Contact d'Urgence</label>
+                    {{ form_widget(form.emergencyContact, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.emergencyContact) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Adresse de Résidence</label>
+                {{ form_widget(form.address, {'attr': {'class': 'input-p-modern'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.address) }}</div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('patients_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-save-line"></i> Mettre à jour le Profil
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

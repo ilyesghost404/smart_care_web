@@ -1,0 +1,50 @@
+{{ form_start(form) }}
+
+<h3 class="form-section-title-p">
+    <i class="ri-hospital-line" style="color: var(--primary);"></i> Paramètres du Service
+</h3>
+
+<div class="input-group-modern">
+    <label class="label-modern">Nom du Service</label>
+    {{ form_widget(form.name, {'attr': {'class': 'input-p-modern', 'placeholder': 'Ex: Consultation Générale'}}) }}
+    <div class="text-danger-modern">{{ form_errors(form.name) }}</div>
+</div>
+
+<div class="input-group-modern">
+    <label class="label-modern">Description</label>
+    {{ form_widget(form.description, {'attr': {'class': 'input-p-modern', 'rows': '3', 'placeholder': 'Détails sur la prestation...'}}) }}
+    <div class="text-danger-modern">{{ form_errors(form.description) }}</div>
+</div>
+
+<div class="grid-2-col">
+    <div class="input-group-modern">
+        <label class="label-modern">Durée Estimée (minutes)</label>
+        {{ form_widget(form.duration_minutes, {'attr': {'class': 'input-p-modern', 'placeholder': '30'}}) }}
+        <div class="text-danger-modern">{{ form_errors(form.duration_minutes) }}</div>
+    </div>
+
+    <div class="input-group-modern">
+        <label class="label-modern">Tarif / Prix (TND)</label>
+        {{ form_widget(form.price, {'attr': {'class': 'input-p-modern', 'placeholder': '0.00'}}) }}
+        <div class="text-danger-modern">{{ form_errors(form.price) }}</div>
+    </div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid #f1f5f9;">
+    <div style="transform: scale(1.2);">
+        {{ form_widget(form.active) }}
+    </div>
+    <label style="font-size: 14px; font-weight: 800; color: #1e293b; cursor: pointer; margin: 0;">
+        Activer ce service immédiatement dans le catalogue publique
+    </label>
+    {{ form_errors(form.active) }}
+</div>
+
+<div class="modern-form-footer">
+    <a href="{{ path('services_index') }}" class="btn-modern-cancel">Retour</a>
+    <button type="submit" class="btn-modern-save">
+        <i class="ri-save-line"></i> {{ button_label|default('Enregistrer le Service') }}
+    </button>
+</div>
+
+{{ form_end(form) }}

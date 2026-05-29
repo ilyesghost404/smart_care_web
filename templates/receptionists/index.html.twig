@@ -1,0 +1,235 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Réceptionnistes - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .recep-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .recep-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recep-hero h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+        .recep-hero p { font-size: 1rem; opacity: 0.8; margin: 4px 0 0; }
+
+        .search-area-p {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input-wrap-p {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-wrap-p i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-input-wrap-p input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-input-wrap-p input:focus { border-color: var(--dark-blue); background: white; }
+
+        .btn-filter-p {
+            background: var(--dark-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-reset-p {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .recep-grid-p {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .recep-card-p {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .recep-card-p:hover { transform: translateY(-5px); border-color: var(--dark-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.05); }
+
+        .recep-avatar-p {
+            width: 56px; height: 56px;
+            background: #fdf2f8;
+            color: #db2777;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .recep-name { display: block; font-size: 1.1rem; font-weight: 900; color: #1e293b; }
+        .recep-email { display: block; font-size: 13px; color: #64748b; font-weight: 600; margin-top: 2px; }
+
+        .recep-info-strip {
+            margin-top: 16px;
+            padding: 12px 0;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .role-badge-p {
+            background: #fdf2f8;
+            color: #db2777;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .recep-actions-p {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-recep-edit {
+            flex: 1;
+            background: #f1f5f9;
+            color: #475569;
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .btn-recep-edit:hover { background: #e2e8f0; color: #1e293b; }
+
+        .btn-recep-del {
+            width: 44px;
+            height: 44px;
+            background: #fef2f2;
+            color: #dc2626;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-recep-del:hover { background: #fee2e2; transform: rotate(10deg); }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="recep-page">
+    
+    <section class="recep-hero">
+        <div>
+            <h1>Gestion de l'Accueil</h1>
+            <p>Administrez les comptes et les accès du personnel de réception.</p>
+        </div>
+        <a href="{{ path('receptionists_new') }}" style="background: white; color: var(--dark-blue); padding: 14px 24px; border-radius: 16px; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: 0.2s;">
+            <i class="ri-user-add-line"></i> Nouveau Profil
+        </a>
+    </section>
+
+    <form action="{{ path('receptionists_index') }}" method="get" class="search-area-p">
+        <div class="search-input-wrap-p">
+            <i class="ri-search-line"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Rechercher par nom ou email...">
+        </div>
+        <button type="submit" class="btn-filter-p">Filtrer</button>
+        <a href="{{ path('receptionists_index') }}" class="btn-reset-p">Réinitialiser</a>
+    </form>
+
+    <div class="recep-grid-p">
+        {% for r in receptionists %}
+            <div class="recep-card-p">
+                <div class="recep-avatar-p">{{ r.fullName|slice(0, 1)|upper }}</div>
+                <span class="recep-name">{{ r.fullName }}</span>
+                <span class="recep-email">{{ r.email }}</span>
+                
+                <div class="recep-info-strip">
+                    <span class="role-badge-p">Réceptionniste</span>
+                    <i class="ri-customer-service-2-line" style="color: #db2777; font-size: 18px;"></i>
+                </div>
+
+                <div class="recep-actions-p">
+                    <a href="{{ path('receptionists_edit', {id: r.id}) }}" class="btn-recep-edit">Modifier</a>
+                    <a href="{{ path('receptionists_delete', {id: r.id}) }}" class="btn-recep-del" onclick="return confirm('Supprimer cet accès ?')">
+                        <i class="ri-delete-bin-line"></i>
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px; background: white; border-radius: 32px; color: #94a3b8;">
+                <i class="ri-team-line" style="font-size: 64px; opacity: 0.3; margin-bottom: 20px; display: block;"></i>
+                <p style="font-weight: 700;">Aucun personnel d'accueil trouvé.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if maxPages > 1 %}
+        <div style="display: flex; gap: 8px; margin-top: 40px; justify-content: center;">
+            <a href="{{ path('receptionists_index', {q: query, page: currentPage - 1}) }}" class="btn-reset-p {% if currentPage == 1 %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-left-line"></i></a>
+            {% for i in 1..maxPages %}
+                <a href="{{ path('receptionists_index', {q: query, page: i}) }}" class="btn-reset-p {% if i == currentPage %}active{% endif %}" style="padding: 10px 18px; {% if i == currentPage %}background: var(--dark-blue); color: white;{% endif %}">{{ i }}</a>
+            {% endfor %}
+            <a href="{{ path('receptionists_index', {q: query, page: currentPage + 1}) }}" class="btn-reset-p {% if currentPage == maxPages %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-right-line"></i></a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

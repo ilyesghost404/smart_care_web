@@ -1,0 +1,313 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Patient{% endblock %}
+
+{% block body %}
+<section class="portal-hero" id="tour-dashboard-welcome">
+    <div class="portal-hero-copy">
+        <span class="portal-tag">{{ 'portal.tag'|trans }}</span>
+        <h1 class="portal-title">{{ 'portal.title'|trans }} <span>{{ app.user.firstName }}</span> !</h1>
+        <p class="portal-subtitle">{{ 'portal.subtitle'|trans }}</p>
+        <div class="portal-meta">
+            <span><i class="ri-calendar-event-line"></i> {{ upcoming_appointments|length }} {{ 'portal.stats_upcoming'|trans }}</span>
+            <span><i class="ri-stethoscope-line"></i> {{ my_doctors|length }} {{ 'portal.stats_doctors'|trans }}</span>
+            <span><i class="ri-history-line"></i> {{ past_appointments|length }} {{ 'portal.stats_past'|trans }}</span>
+        </div>
+    </div>
+
+    <div class="portal-hero-visual">
+        <div class="hero-preview-card">
+            <div class="hero-preview-head">
+                <span class="hero-preview-title">{{ 'portal.preview_title'|trans }}</span>
+                <span class="soft-badge soft-badge-green">{{ 'portal.preview_badge'|trans }}</span>
+            </div>
+            <div class="mini-progress-list">
+                <div><span>{{ 'portal.next_rdv'|trans }}</span><strong>{{ upcoming_appointments|length > 0 ? upcoming_appointments|first.appointmentDate|date('d/m/Y') : 'portal.next_rdv_empty'|trans }}</strong></div>
+                <div><span>{{ 'portal.med_file'|trans }}</span><strong>{{ 'portal.med_file_status'|trans }}</strong></div>
+                <div><span>{{ 'portal.team'|trans }}</span><strong>{{ my_doctors|length }} {{ 'portal.contacts'|trans }}</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="metric-grid metric-grid-compact">
+    <div class="stat-card">
+        <div class="stat-card-icon-container">
+            <i class="ri-calendar-event-line stat-card-icon"></i>
+        </div>
+        <div class="vbox gap-2">
+            <span class="stat-value">{{ upcoming_appointments|length }}</span>
+            <span class="stat-title">{{ 'dashboard.appointments'|trans }}</span>
+            <span class="stat-subtitle">{{ 'metrics.upcoming'|trans }}</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-icon-container" style="background-color: #e8f7f0;">
+            <i class="ri-stethoscope-line stat-card-icon" style="color: #0f9f6e;"></i>
+        </div>
+        <div class="vbox gap-2">
+            <span class="stat-value">{{ my_doctors|length }}</span>
+            <span class="stat-title">{{ 'portal.stats_doctors'|trans }}</span>
+            <span class="stat-subtitle">{{ 'metrics.doctors'|trans }}</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-icon-container" style="background-color: #fff8e8;">
+            <i class="ri-history-line stat-card-icon" style="color: #f59e0b;"></i>
+        </div>
+        <div class="vbox gap-2">
+            <span class="stat-value">{{ past_appointments|length }}</span>
+            <span class="stat-title">{{ 'dashboard.health_journal'|trans }}</span>
+            <span class="stat-subtitle">{{ 'metrics.history'|trans }}</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon-container" style="background-color: #eef5ff;">
+            <i class="ri-folder-user-line stat-card-icon" style="color: #3278e6;"></i>
+        </div>
+        <div class="vbox gap-2">
+            <span class="stat-value">{{ my_doctors|length > 0 ? 'portal.med_file_status'|trans : '--' }}</span>
+            <span class="stat-title">{{ 'portal.med_file'|trans }}</span>
+            <span class="stat-subtitle">{{ 'metrics.folder'|trans }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel-grid panel-grid-sidebar">
+    <article class="surface-card" id="tour-upcoming-appointments">
+        <div class="surface-card-header">
+            <div>
+                <h2 class="surface-title">{{ 'panels.upcoming_title'|trans }}</h2>
+                <p class="surface-subtitle">{{ 'panels.upcoming_sub'|trans }}</p>
+            </div>
+        </div>
+        {% if upcoming_appointments|length > 0 %}
+            <div class="table-container table-shell">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>{{ 'panels.table_date'|trans }}</th>
+                            <th>{{ 'panels.table_time'|trans }}</th>
+                            <th>{{ 'panels.table_doctor'|trans }}</th>
+                            <th>{{ 'panels.table_status'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in upcoming_appointments|slice(0, 5) %}
+                            <tr>
+                                <td><strong>{{ appt.appointmentDate|date('d/m/Y') }}</strong></td>
+                                <td>{{ appt.appointmentTime|date('H:i') }}</td>
+                                <td>{{ appt.doctor ? appt.doctor.fullName : 'status.not_assigned'|trans }}</td>
+                                <td>
+                                    <span class="status-pill {% if appt.status == 'confirmed' %}status-confirmed{% elseif appt.status == 'pending' %}status-pending{% else %}status-cancelled{% endif %}">
+                                        {{ ('status.' ~ appt.status)|trans }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state-text">{{ 'panels.empty_appointments'|trans }}</p>
+        {% endif %}
+    </article>
+
+    <div class="stacked-panels">
+        <article class="surface-card">
+            <div class="surface-card-header">
+                <div>
+                    <h2 class="surface-title">{{ 'panels.team_title'|trans }}</h2>
+                    <p class="surface-subtitle">{{ 'panels.team_sub'|trans }}</p>
+                </div>
+            </div>
+            {% if my_doctors|length > 0 %}
+                <div class="info-list">
+                    {% for doc in my_doctors %}
+                        <div class="info-item">
+                            <div>
+                                <strong>{{ doc.user.fullName }}</strong>
+                                <span>{{ doc.specialization }}</span>
+                            </div>
+                            <span class="soft-badge soft-badge-blue">{{ 'panels.available'|trans }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state-text">{{ 'panels.empty_doctors'|trans }}</p>
+            {% endif %}
+        </article>
+
+        <article class="surface-card" id="tour-quick-actions">
+            <div class="surface-card-header">
+                <div>
+                    <h2 class="surface-title">{{ 'panels.actions_title'|trans }}</h2>
+                    <p class="surface-subtitle">{{ 'panels.actions_sub'|trans }}</p>
+                </div>
+            </div>
+            <div class="quick-link-grid quick-link-grid-single">
+                <a href="{{ path('appointments_new') }}" class="action-link-card" id="tour-quick-rdv">
+                    <i class="ri-calendar-todo-line"></i>
+                    <strong>{{ 'panels.action_rdv_title'|trans }}</strong>
+                    <span>{{ 'panels.action_rdv_sub'|trans }}</span>
+                </a>
+                <a href="{{ path('patient_care_my_health') }}" class="action-link-card" id="tour-quick-medical">
+                    <i class="ri-folder-user-line"></i>
+                    <strong>{{ 'panels.action_folder_title'|trans }}</strong>
+                    <span>{{ 'panels.action_folder_sub'|trans }}</span>
+                </a>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Global helper for Text-to-Speech using Arabic engine
+        window.speakTnText = function(text) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ar-SA'; // Best fallback for Arabic dialect phonetic synthesis
+            u.rate = 0.9; // Slightly slower for natural feeling
+            u.pitch = 1.0;
+            window.speechSynthesis.speak(u);
+        };
+
+        // Global helper to bridge tour with the chatbot
+        window.askAiFromTour = function(query) {
+            window.speechSynthesis.cancel(); // Stop reading when switching
+            if (window.currentDriver) {
+                window.currentDriver.destroy();
+            }
+            const drawer = document.getElementById('ai-drawer');
+            if (drawer) drawer.classList.add('show');
+            
+            if (typeof window.sendAiChip === 'function') {
+                window.sendAiChip(query);
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const tourBtn = document.getElementById('start-tour-btn');
+            if (!tourBtn) return;
+
+            // Define the reusable button style for AI deep-dive
+            const getAiBtn = (query) => {
+                return `<a href="#" onclick="event.preventDefault(); askAiFromTour('${query.replace(/'/g, "\\'")}')" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 7px 12px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 700; border-radius: 8px; text-decoration: none; border: 1px solid #bfdbfe; transition: all 0.2s;"><i class="ri-robot-2-fill"></i> En savoir plus avec l'IA / تفاصيل بالذكاء</a>`;
+            };
+
+            const driverObj = window.driver.js.driver({
+                showProgress: true,
+                nextBtnText: 'Suivant',
+                prevBtnText: 'Précédent',
+                doneBtnText: 'Terminer',
+                onDestroyStarted: (element, step, { driver }) => {
+                    window.speechSynthesis.cancel(); // Stop speaking on exit
+                    driver.destroy(); // MUST EXPLICITLY CALL THIS IN DRIVER 1.0 TO CLOSE!
+                },
+                // Automate Voiceover for EVERY step!
+                onHighlightStarted: (element, step) => {
+                    window.speechSynthesis.cancel(); // Stop prior step voice
+                    if (step && step.popover && step.popover.tnText) {
+                        setTimeout(() => {
+                            window.speakTnText(step.popover.tnText);
+                        }, 400); // Tiny delay so user reads while voice loads
+                    }
+                },
+                steps: [
+                    { 
+                        element: '#tour-dashboard-welcome', 
+                        popover: { 
+                            title: 'Dashboard / الفضاء الشخصي', 
+                            description: '<strong>Fr:</strong> C\'est votre espace central ! Vous y trouverez un résumé rapide de votre suivi médical.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: مرحبا بيك! هذا فضاك الخاص وين تلقى ملخص حالتك الصحية.</strong>' + getAiBtn('Que puis-je faire sur mon tableau de bord ?'), 
+                            position: 'bottom',
+                            tnText: 'مرحبا بيك! هذا فضاك الخاص وين تلقى ملخص حالتك الصحية.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-notifications', 
+                        popover: { 
+                            title: 'Notifications / التنبيهات', 
+                            description: '<strong>Fr:</strong> Cliquez ici pour voir les mises à jour importantes sur vos rendez-vous.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: انقر هنا باش تشوف المواعيد الجديدة والميساجات المهمة.</strong>', 
+                            position: 'bottom',
+                            tnText: 'انقر هنا باش تشوف المواعيد الجديدة والميساجات المهمة.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-upcoming-appointments', 
+                        popover: { 
+                            title: 'Rendez-vous / المواعيد', 
+                            description: '<strong>Fr:</strong> Consultez la liste de vos prochaines consultations prévues.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: شوف لستة المواعيد المبرمجة مع الطبة متاعك.</strong>' + getAiBtn('Montre moi mes prochains rendez-vous'), 
+                            position: 'top',
+                            tnText: 'شوف لستة المواعيد المبرمجة مع الطبة متاعك.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-quick-rdv', 
+                        popover: { 
+                            title: 'Prendre un RDV / خوذ موعد', 
+                            description: '<strong>Fr:</strong> Besoin de planifier une nouvelle consultation ? C\'est par ici !<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: تحب تبرمج فيزيتة جديدة؟ انزل هنا وسهلة الحكاية!</strong>' + getAiBtn('Comment prendre un rendez-vous ?'), 
+                            position: 'right',
+                            tnText: 'تحب تبرمج فيزيتة جديدة؟ انزل هنا وسهلة الحكاية!'
+                        } 
+                    },
+                    { 
+                        element: '#tour-quick-actions', 
+                        popover: { 
+                            title: 'Actions Rapides / خدمات سريعة', 
+                            description: '<strong>Fr:</strong> Accédez rapidement aux fonctions les plus utilisées sur cette page.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: أوصل للي حاشتك بيه فيسع من غير ما تلوّج بزاف.</strong>', 
+                            position: 'top',
+                            tnText: 'أوصل للي حاشتك بيه فيسع من غير ما تلوّج بزاف.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-quick-medical', 
+                        popover: { 
+                            title: 'Dossier Médical / الملف الطبي', 
+                            description: '<strong>Fr:</strong> Accédez directement à tous vos documents médicaux et rapports.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: تلقى أوراقك، تحاليلك، وتقاريرك الطبية الكل هنا.</strong>' + getAiBtn('Où est mon dossier médical ?'), 
+                            position: 'right',
+                            tnText: 'تلقى أوراقك، تحاليلك، وتقاريرك الطبية الكل هنا.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-sidebar-messaging', 
+                        popover: { 
+                            title: 'Messagerie / المراسلات', 
+                            description: '<strong>Fr:</strong> Besoin de contacter votre médecin ? Envoyez un message sécurisé.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: تنجم تبعث ميساج وتتصل بالطبيب متاعك في كل وقت بكل أمان.</strong>' + getAiBtn('Comment contacter mon docteur ?'), 
+                            position: 'right',
+                            tnText: 'تنجم تبعث ميساج وتتصل بالطبيب متاعك في كل وقت بكل أمان.'
+                        } 
+                    },
+                    { 
+                        element: '#tour-profile', 
+                        popover: { 
+                            title: 'Compte / حسابك', 
+                            description: '<strong>Fr:</strong> Modifiez vos informations personnelles ou déconnectez-vous.<br><strong style="direction: rtl; display: block; margin-top: 5px; color: #1d4ed8;">Tn: بدّل معلوماتك ولا أخرج من حسابك بطريقة آمنة.</strong>', 
+                            position: 'bottom',
+                            tnText: 'بدّل معلوماتك ولا أخرج من حسابك بطريقة آمنة.'
+                        } 
+                    }
+                ]
+            });
+
+            // Expose driver object globally so askAiFromTour can destroy it.
+            window.currentDriver = driverObj;
+
+            tourBtn.addEventListener('click', () => {
+                driverObj.drive();
+            });
+
+            // Check if first visit to dashboard
+            if (!localStorage.getItem('smartcare_tour_completed')) {
+                setTimeout(() => {
+                    driverObj.drive();
+                    localStorage.setItem('smartcare_tour_completed', 'true');
+                }, 1500);
+            }
+        });
+    </script>
+{% endblock %}

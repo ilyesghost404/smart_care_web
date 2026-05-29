@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Service - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Créer une Prestation</h1>
+        <p>Définissez une nouvelle offre de soin, son coût et sa durée de référence.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ include('services/_form.html.twig', {'button_label': 'Créer la Prestation'}) }}
+    </div>
+</div>
+{% endblock %}

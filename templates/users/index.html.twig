@@ -1,0 +1,211 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration Utilisateurs - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .users-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .users-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .users-hero h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+        .users-hero p { font-size: 1rem; opacity: 0.8; margin: 4px 0 0; }
+
+        .search-area-p {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input-wrap-p {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-wrap-p i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-input-wrap-p input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-input-wrap-p input:focus { border-color: var(--dark-blue); background: white; }
+
+        .btn-filter-p {
+            background: var(--dark-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-reset-p {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .user-grid-p {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .user-card-p {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            display: flex;
+            gap: 20px;
+        }
+
+        .user-card-p:hover { transform: translateY(-5px); border-color: var(--dark-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.05); }
+
+        .usr-avatar-p {
+            width: 52px; height: 52px;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .role-tag-p {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #e0e7ff;
+            color: #4338ca;
+            margin-right: 4px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .btn-usr-edit {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 11px;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+        .btn-usr-edit:hover { border-color: var(--dark-blue); color: var(--dark-blue); background: #eff6ff; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="users-page">
+    
+    <section class="users-hero">
+        <div>
+            <h1>Gestion des Utilisateurs</h1>
+            <p>Administration globale des comptes, rôles et privilèges système.</p>
+        </div>
+        <a href="{{ path('users_new') }}" style="background: white; color: var(--dark-blue); padding: 14px 24px; border-radius: 16px; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: 0.2s;">
+            <i class="ri-user-add-line"></i> Nouvel Utilisateur
+        </a>
+    </section>
+
+    <form action="{{ path('users_index') }}" method="get" class="search-area-p">
+        <div class="search-input-wrap-p">
+            <i class="ri-search-line"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Rechercher par nom, email ou rôle...">
+        </div>
+        <button type="submit" class="btn-filter-p">Filtrer</button>
+        <a href="{{ path('users_index') }}" class="btn-reset-p">Réinitialiser</a>
+    </form>
+
+    <div class="user-grid-p">
+        {% for u in users %}
+            <div class="user-card-p">
+                <div class="usr-avatar-p">{{ u.fullName|slice(0, 1)|upper }}</div>
+                <div style="flex: 1;">
+                    <strong style="display: block; font-size: 1.1rem; font-weight: 900; color: #1e293b;">{{ u.fullName }}</strong>
+                    <span style="display: block; font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 8px;">{{ u.email }}</span>
+                    
+                    <div style="margin-bottom: 16px;">
+                        {% for role in u.roles %}
+                            <span class="role-tag-p">{{ role|replace({'ROLE_': ''}) }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ path('users_edit', {id: u.id}) }}" class="btn-usr-edit">Modifier</a>
+                        <a href="{{ path('users_delete', {id: u.id}) }}" style="color: #ef4444; font-size: 18px; margin-left: auto;" onclick="return confirm('Supprimer cet utilisateur ?')">
+                            <i class="ri-delete-bin-line"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px; background: white; border-radius: 32px; color: #94a3b8;">
+                <i class="ri-user-search-line" style="font-size: 64px; opacity: 0.3; margin-bottom: 20px; display: block;"></i>
+                <p style="font-weight: 700;">Aucun utilisateur ne correspond à votre recherche.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if maxPages > 1 %}
+        <div style="display: flex; gap: 8px; margin-top: 40px; justify-content: center;">
+            <a href="{{ path('users_index', {q: query, page: currentPage - 1}) }}" class="btn-reset-p {% if currentPage == 1 %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-left-line"></i></a>
+            {% for i in 1..maxPages %}
+                <a href="{{ path('users_index', {q: query, page: i}) }}" class="btn-reset-p {% if i == currentPage %}active{% endif %}" style="padding: 10px 18px; {% if i == currentPage %}background: var(--dark-blue); color: white;{% endif %}">{{ i }}</a>
+            {% endfor %}
+            <a href="{{ path('users_index', {q: query, page: currentPage + 1}) }}" class="btn-reset-p {% if currentPage == maxPages %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-right-line"></i></a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

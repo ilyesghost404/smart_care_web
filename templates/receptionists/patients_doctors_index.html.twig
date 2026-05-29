@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Patients & Médecins - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .rd-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .rd-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rd-hero::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .rd-hero h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+        .rd-hero p { font-size: 1rem; opacity: 0.8; margin: 4px 0 0; }
+
+        .search-area-p {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input-wrap-p {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-wrap-p i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-input-wrap-p input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-input-wrap-p input:focus { border-color: var(--dark-blue); background: white; }
+
+        .btn-filter-p {
+            background: var(--dark-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-filter-p:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .btn-reset-p {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-reset-p:hover { background: #e2e8f0; }
+
+        .entity-card-p {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #f1f5f9;
+            display: flex;
+            gap: 16px;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .entity-card-p:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-color: var(--dark-blue); }
+
+        .avatar-p {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .patient-avatar { background: #eff6ff; color: #1d4ed8; }
+        .doctor-avatar { background: #ecfdf5; color: #059669; }
+
+        .entity-name { display: block; font-weight: 800; color: #1e293b; font-size: 15px; }
+        .entity-meta { display: block; font-size: 12px; color: #64748b; font-weight: 600; }
+
+        .badge-assign {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #475569;
+            margin-top: 8px;
+            margin-right: 4px;
+        }
+
+        .badge-none { background: #fef2f2; color: #dc2626; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="rd-page">
+    
+    <section class="rd-hero">
+        <div>
+            <h1>Gestion du Service</h1>
+            <p>Visualisez les patients et les médecins assignés à votre service.</p>
+        </div>
+        <a href="{{ path('receptionists_assign_patient') }}" style="background: white; color: var(--dark-blue); padding: 14px 24px; border-radius: 16px; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: 0.2s;">
+            <i class="ri-link-line"></i> Assigner Patient
+        </a>
+    </section>
+
+    <form action="{{ path('receptionists_patients_doctors') }}" method="get" class="search-area-p">
+        <div class="search-input-wrap-p">
+            <i class="ri-search-line"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Rechercher un patient par nom...">
+        </div>
+        <button type="submit" class="btn-filter-p">Filtrer</button>
+        <a href="{{ path('receptionists_patients_doctors') }}" class="btn-reset-p">Réinitialiser</a>
+    </form>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
+        
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                <i class="ri-user-line" style="font-size: 20px; color: var(--dark-blue);"></i>
+                <h3 style="font-size: 1.1rem; font-weight: 900; color: #1e293b; margin: 0;">Liste des Patients ({{ patients|length }})</h3>
+            </div>
+
+            {% for patient in patients %}
+                <div class="entity-card-p">
+                    <div class="avatar-p patient-avatar">{{ patient.user.fullName|slice(0, 1)|upper }}</div>
+                    <div style="flex: 1;">
+                        <span class="entity-name">{{ patient.user.fullName }}</span>
+                        <span class="entity-meta">{{ patient.user.email }}</span>
+                        
+                        <div style="margin-top: 10px;">
+                            {% if patient.doctors|length > 0 %}
+                                {% for doctor in patient.doctors %}
+                                    <span class="badge-assign">Dr. {{ doctor.user.fullName }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="badge-assign badge-none">Non assigné</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 60px; background: white; border-radius: 24px; color: #94a3b8;">
+                    <i class="ri-user-unfollow-line" style="font-size: 48px; opacity: 0.5;"></i>
+                    <p style="margin-top: 12px; font-weight: 700;">Aucun patient trouvé.</p>
+                </div>
+            {% endfor %}
+
+            {% if maxPages > 1 %}
+                <div style="display: flex; gap: 8px; margin-top: 24px; justify-content: center;">
+                    <a href="{{ path('receptionists_patients_doctors', {q: query, page: currentPage - 1}) }}" class="btn-reset-p {% if currentPage == 1 %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-left-line"></i></a>
+                    {% for i in 1..maxPages %}
+                        <a href="{{ path('receptionists_patients_doctors', {q: query, page: i}) }}" class="btn-reset-p {% if i == currentPage %}active{% endif %}" style="padding: 10px 18px; {% if i == currentPage %}background: var(--dark-blue); color: white;{% endif %}">{{ i }}</a>
+                    {% endfor %}
+                    <a href="{{ path('receptionists_patients_doctors', {q: query, page: currentPage + 1}) }}" class="btn-reset-p {% if currentPage == maxPages %}disabled{% endif %}" style="padding: 10px 14px;"><i class="ri-arrow-right-line"></i></a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                <i class="ri-stethoscope-line" style="font-size: 20px; color: #059669;"></i>
+                <h3 style="font-size: 1.1rem; font-weight: 900; color: #1e293b; margin: 0;">Médecins</h3>
+            </div>
+
+            {% for doctor in doctors %}
+                <div class="entity-card-p">
+                    <div class="avatar-p doctor-avatar">{{ doctor.user.fullName|slice(0, 1)|upper }}</div>
+                    <div>
+                        <span class="entity-name">Dr. {{ doctor.user.fullName }}</span>
+                        <span class="entity-meta">{{ doctor.specialization }}</span>
+                        <span class="badge-assign" style="background: #ecfdf5; color: #059669;">{{ doctor.patients|length }} patients</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

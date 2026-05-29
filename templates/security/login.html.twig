@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare - Connexion</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('css/aqua.css') }}">
+    <style>
+        :root {
+            --dark-blue: #395886;
+            --light-blue: #628ecb;
+            --accent-blue: #f0f7ff;
+            --radius-xl: 32px;
+        }
+
+        .auth-body {
+            background: #f8fafc;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        .login-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            width: 1100px;
+            max-width: 95vw;
+            height: 700px;
+            background: white;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.1);
+        }
+
+        .login-visual {
+            background: var(--dark-blue);
+            position: relative;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            overflow: hidden;
+        }
+
+        .login-visual::after {
+            content: "";
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            color: var(--dark-blue);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        .brand-name { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+
+        .visual-content { z-index: 1; }
+        .visual-content h2 { font-size: 2.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        .visual-content p { font-size: 1.1rem; opacity: 0.8; line-height: 1.6; }
+
+        .visual-footer { z-index: 1; display: flex; gap: 16px; flex-wrap: wrap; }
+        .feature-pill { background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px); }
+
+        /* --- Form Side --- */
+        .login-form-side {
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form-header { margin-bottom: 40px; }
+        .login-form-header h1 { font-size: 2rem; font-weight: 900; color: #1e293b; margin: 0; letter-spacing: -1px; }
+        .login-form-header p { color: #64748b; margin-top: 8px; font-size: 0.95rem; }
+
+        .role-selector {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+        }
+
+        .role-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .role-btn.active {
+            background: white;
+            color: var(--dark-blue);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-group-p { margin-bottom: 24px; }
+        .form-label-p { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; margin-left: 4px; }
+        
+        .input-wrapper-p { position: relative; }
+        .input-wrapper-p i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 18px; }
+        .input-p {
+            width: 100%;
+            padding: 14px 16px 14px 48px !important;
+            border-radius: 16px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+        .input-p:focus {
+            border-color: var(--dark-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(57, 88, 134, 0.1);
+            outline: none;
+        }
+
+        .login-btn-p {
+            width: 100%;
+            background: var(--dark-blue);
+            color: white;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 20px rgba(57, 88, 134, 0.2);
+            margin-top: 10px;
+        }
+        .login-btn-p:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 12px 30px rgba(57, 88, 134, 0.3); }
+
+        .forgot-link { text-align: center; margin-top: 24px; }
+        .forgot-link a { color: #64748b; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .forgot-link a:hover { color: var(--dark-blue); }
+
+        .error-p {
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 24px;
+            border: 1px solid #fee2e2;
+        }
+    </style>
+</head>
+<body class="auth-body">
+
+    <div class="login-grid">
+        <section class="login-visual">
+            <div class="brand-header">
+                <div class="brand-icon">M</div>
+                <span class="brand-name">Medicare</span>
+            </div>
+
+            <div class="visual-content">
+                <h2>Votre santé,<br>notre priorité.</h2>
+                <p>Accédez à votre espace sécurisé pour gérer vos consultations, patients et dossiers médicaux en toute simplicité.</p>
+                <div style="margin-top: 32px; background: white; border-radius: 20px; padding: 15px; width: 140px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <img src="{{ asset('images/logo.jpg') }}" alt="SmartCare Logo" style="width: 100%; border-radius: 10px;">
+                </div>
+            </div>
+
+            <div class="visual-footer">
+                <span class="feature-pill"><i class="ri-shield-user-line"></i> IA Diagnostique</span>
+                <span class="feature-pill"><i class="ri-pulse-line"></i> Monitoring Temps Réel</span>
+                <span class="feature-pill"><i class="ri-lock-2-line"></i> Sécurité HDS</span>
+            </div>
+        </section>
+
+        <section class="login-form-side">
+            <div class="login-form-header">
+                <h1>Connexion</h1>
+                <p>Veuillez entrer vos identifiants pour continuer.</p>
+            </div>
+
+            {% if error %}
+                <div class="error-p">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                <div class="role-selector">
+                    <input type="radio" name="portal_choice" id="role_doctor" value="doctor" checked style="display: none;">
+                    <div class="role-btn active" data-target="role_doctor">Médecin</div>
+
+                    <input type="radio" name="portal_choice" id="role_patient" value="patient" style="display: none;">
+                    <div class="role-btn" data-target="role_patient">Patient</div>
+
+                    <input type="radio" name="portal_choice" id="role_receptionist" value="receptionist" style="display: none;">
+                    <div class="role-btn" data-target="role_receptionist">Réception</div>
+
+                    <input type="radio" name="portal_choice" id="role_admin" value="admin" style="display: none;">
+                    <div class="role-btn" data-target="role_admin">Admin</div>
+                </div>
+
+                <div class="form-group-p">
+                    <label class="form-label-p" for="inputEmail">Adresse Email</label>
+                    <div class="input-wrapper-p">
+                        <i class="ri-mail-line"></i>
+                        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="input-p" placeholder="dr.smith@medicare.tn" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group-p">
+                    <label class="form-label-p" for="inputPassword">Mot de Passe</label>
+                    <div class="input-wrapper-p">
+                        <i class="ri-lock-line"></i>
+                        <input type="password" name="password" id="inputPassword" class="input-p" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="login-btn-p">Se connecter</button>
+
+                <div class="forgot-link">
+                    <a href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
+                </div>
+            </form>
+
+            <div style="margin-top: 40px; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 24px;">
+                <p style="font-size: 12px; color: #94a3b8; font-weight: 700;">© 2026 SmartCare Portal | Medicare Edition</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(this.dataset.target).checked = true;
+            });
+        });
+    </script>
+</body>
+</html>

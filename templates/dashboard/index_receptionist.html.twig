@@ -1,0 +1,221 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Réceptionniste - SmartCare{% endblock %}
+
+{% block body %}
+<div class="dashboard-wrapper">
+    
+    <section class="portal-hero" style="background: var(--dark-blue); border-radius: 28px; padding: 40px; color: white; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; box-shadow: var(--shadow-lg);">
+        <div style="z-index: 1;">
+            <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">Portail Réception</span>
+            <h1 style="font-size: 2.5rem; font-weight: 900; margin: 12px 0 8px; letter-spacing: -1px;">Bonjour, <span style="color: #bae6fd;">Réception</span> !</h1>
+            <p style="font-size: 1.1rem; opacity: 0.8; max-width: 500px; line-height: 1.5; font-weight: 500;">Coordonnez le flux patient et gérez l'activité clinique en temps réel.</p>
+            
+            <div style="display: flex; gap: 20px; margin-top: 24px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="ri-calendar-check-fill" style="font-size: 24px; color: #bae6fd;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 1.2rem;">{{ today_appointments_count }}</strong>
+                        <span style="font-size: 11px; opacity: 0.7; font-weight: 700; text-transform: uppercase;">RDV du jour</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="ri-time-fill" style="font-size: 24px; color: #bae6fd;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 1.2rem;">{{ pending_appointments }}</strong>
+                        <span style="font-size: 11px; opacity: 0.7; font-weight: 700; text-transform: uppercase;">En attente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="z-index: 1; display: flex; gap: 16px;">
+            <div style="background: rgba(255,255,255,0.08); padding: 24px; border-radius: 24px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); width: 220px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="font-size: 12px; font-weight: 800; opacity: 0.6;">SANTÉ DU JOUR</span>
+                    <i class="ri-pulse-line" style="color: #10b981;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 900;">{{ total_patients }}</div>
+                <div style="font-size: 11px; font-weight: 700; opacity: 0.7; margin-top: 4px;">PATIENTS ACTIFS</div>
+            </div>
+        </div>
+
+        <div style="position: absolute; top: -50px; right: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+    </section>
+
+    <section class="metric-grid">
+        <div class="stat-card" style="background: white; border-radius: 24px; padding: 24px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="width: 56px; height: 56px; background: #eff6ff; color: var(--dark-blue); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px;"><i class="ri-group-line"></i></div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">{{ total_patients }}</div>
+                <div style="font-size: 13px; font-weight: 700; color: #64748b;">Total Patients</div>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border-radius: 24px; padding: 24px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="width: 56px; height: 56px; background: #ecfdf5; color: #059669; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px;"><i class="ri-stethoscope-line"></i></div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">{{ total_doctors }}</div>
+                <div style="font-size: 13px; font-weight: 700; color: #64748b;">Médecins actifs</div>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border-radius: 24px; padding: 24px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="width: 56px; height: 56px; background: #fffbeb; color: #d97706; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px;"><i class="ri-time-line"></i></div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">{{ pending_appointments }}</div>
+                <div style="font-size: 13px; font-weight: 700; color: #64748b;">RDV en attente</div>
+            </div>
+        </div>
+        <div class="stat-card" style="background: white; border-radius: 24px; padding: 24px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="width: 56px; height: 56px; background: #fef2f2; color: #dc2626; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px;"><i class="ri-calendar-line"></i></div>
+            <div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">{{ appointments_this_week }}</div>
+                <div style="font-size: 13px; font-weight: 700; color: #64748b;">Cette semaine</div>
+            </div>
+        </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; margin-bottom: 32px;">
+        <article class="surface-card" style="background: white; border-radius: 28px; padding: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px;">
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 900; color: #1e293b; margin: 0;">Activités des RDV</h2>
+                    <p style="font-size: 13px; color: #64748b; font-weight: 600; margin-top: 4px;">Flux quotidien sur les 7 derniers jours</p>
+                </div>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="appointmentsDailyChart"></canvas>
+            </div>
+        </article>
+
+        <article class="surface-card" style="background: white; border-radius: 28px; padding: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.02); border: 1px solid #f1f5f9;">
+            <div style="margin-bottom: 32px;">
+                <h2 style="font-size: 1.2rem; font-weight: 900; color: #1e293b; margin: 0;">Distribution</h2>
+                <p style="font-size: 13px; color: #64748b; font-weight: 600; margin-top: 4px;">Répartition par statut</p>
+            </div>
+            <div style="height: 250px; display: flex; align-items: center; justify-content: center;">
+                <canvas id="statusDistributionChart"></canvas>
+            </div>
+        </article>
+    </div>
+
+    <section>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+            <div style="width: 40px; height: 2px; background: var(--dark-blue); border-radius: 2px;"></div>
+            <h3 style="font-size: 1.1rem; font-weight: 900; color: #1e293b; margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">Actions Cliniques Rapides</h3>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+            <a href="{{ path('patients_index') }}" class="action-card-premium" style="background: white; padding: 24px; border-radius: 24px; text-decoration: none; border: 1px solid #f1f5f9; transition: 0.2s; text-align: center;">
+                <div style="width: 52px; height: 52px; background: #f0f9ff; color: #0369a1; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;"><i class="ri-user-add-line"></i></div>
+                <strong style="display: block; color: #1e293b; font-size: 14px; font-weight: 800;">Assigner Patient</strong>
+                <span style="font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-top: 4px;">Lier un dossier médical</span>
+            </a>
+            <a href="{{ path('appointments_new') }}" class="action-card-premium" style="background: white; padding: 24px; border-radius: 24px; text-decoration: none; border: 1px solid #f1f5f9; transition: 0.2s; text-align: center;">
+                <div style="width: 52px; height: 52px; background: #ecfdf5; color: #059669; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;"><i class="ri-calendar-todo-line"></i></div>
+                <strong style="display: block; color: #1e293b; font-size: 14px; font-weight: 800;">Nouveau RDV</strong>
+                <span style="font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-top: 4px;">Planifier une visite</span>
+            </a>
+            <a href="{{ path('patients_index') }}" class="action-card-premium" style="background: white; padding: 24px; border-radius: 24px; text-decoration: none; border: 1px solid #f1f5f9; transition: 0.2s; text-align: center;">
+                <div style="width: 52px; height: 52px; background: #fff7ed; color: #c2410c; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;"><i class="ri-folder-user-line"></i></div>
+                <strong style="display: block; color: #1e293b; font-size: 14px; font-weight: 800;">Rechercher Patient</strong>
+                <span style="font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-top: 4px;">Consulter les fiches</span>
+            </a>
+            <a href="{{ path('payment_cnam') }}" class="action-card-premium" style="background: white; padding: 24px; border-radius: 24px; text-decoration: none; border: 1px solid #f1f5f9; transition: 0.2s; text-align: center;">
+                <div style="width: 52px; height: 52px; background: #fef2f2; color: #b91c1c; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;"><i class="ri-bank-card-line"></i></div>
+                <strong style="display: block; color: #1e293b; font-size: 14px; font-weight: 800;">Facturation CNAM</strong>
+                <span style="font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-top: 4px;">Gestion des remboursements</span>
+            </a>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .action-card-premium:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border-color: var(--dark-blue);
+    }
+</style>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    let dailyChart, statusChart;
+
+    function initCharts() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const primaryColor = '#395886'; // var(--dark-blue)
+        const textColor = isDark ? '#f8fafc' : '#1e293b';
+
+        // Daily Appointments Chart
+        const dailyCtx = document.getElementById('appointmentsDailyChart').getContext('2d');
+        if (dailyChart) dailyChart.destroy();
+        dailyChart = new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_daily_labels|json_encode|raw }},
+                datasets: [{
+                    label: 'RDV Planifiés',
+                    data: {{ chart_daily_data|json_encode|raw }},
+                    borderColor: primaryColor,
+                    backgroundColor: 'rgba(57, 88, 134, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: primaryColor,
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: 'rgba(0,0,0,0.03)' },
+                        ticks: { color: textColor, font: { weight: 'bold' } }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { weight: 'bold' } }
+                    }
+                }
+            }
+        });
+
+        // Status Distribution Chart
+        const statusCtx = document.getElementById('statusDistributionChart').getContext('2d');
+        if (statusChart) statusChart.destroy();
+        statusChart = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['En attente', 'Confirmés', 'Annulés'],
+                datasets: [{
+                    data: [{{ pending_appointments }}, {{ confirmed_appointments }}, {{ cancelled_appointments }}],
+                    backgroundColor: ['#f59e0b', '#10b981', '#ef4444'],
+                    borderWidth: 4,
+                    borderColor: '#ffffff',
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: { padding: 20, font: { weight: 'bold', size: 12 }, color: textColor }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+{% endblock %}

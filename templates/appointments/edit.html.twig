@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Rendez-vous - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Modifier le Rendez-vous</h1>
+        <p>Ajustez l'horaire, le médecin ou le statut de cette consultation.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-calendar-check-line" style="color: var(--primary);"></i> Détails de la Consultation
+            </h3>
+
+            <div class="grid-2-col">
+                {% if form.patient is defined %}
+                <div class="input-group-modern">
+                    <label class="label-modern">Patient</label>
+                    {{ form_widget(form.patient, {'attr': {'class': 'input-p-modern select2'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.patient) }}</div>
+                </div>
+                {% endif %}
+
+                <div class="input-group-modern">
+                    <label class="label-modern">Médecin Praticien</label>
+                    {{ form_widget(form.doctor, {'attr': {'class': 'input-p-modern select2'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.doctor) }}</div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Date du RDV</label>
+                    {{ form_widget(form.appointmentDate, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.appointmentDate) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Heure</label>
+                    {{ form_widget(form.appointmentTime, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.appointmentTime) }}</div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Service / Acte</label>
+                    {{ form_widget(form.service, {'attr': {'class': 'input-p-modern select2'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.service) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Statut</label>
+                    {{ form_widget(form.status, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.status) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Motif ou Description</label>
+                {{ form_widget(form.description, {'attr': {'class': 'input-p-modern', 'rows': '4', 'placeholder': 'Ajouter des détails ou observations...'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.description) }}</div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('appointments_index') }}" class="btn-modern-cancel">Retour</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-save-3-line"></i> Enregistrer Modifications
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

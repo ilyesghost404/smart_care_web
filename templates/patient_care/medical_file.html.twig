@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dossier Médical - SmartCare{% endblock %}
+
+{% block body %}
+<section class="page-banner">
+    <div>
+        <div class="page-title"><i class="ri-folder-user-line"></i> Dossier Medical</div>
+        <div class="section-subtitle">
+            Patient: <strong>{{ patient.fullName }}</strong> (Ne(e) le: {{ patient.patientRecord ? patient.patientRecord.dateOfBirth|date('Y-m-d') : 'N/A' }})
+        </div>
+    </div>
+    <div class="toolbar-actions">
+        <a href="{{ path('patient_care_add_record', {patientRecord: patientRecord.id}) }}" class="secondary-button"><i class="ri-add-line"></i> Diagnostic</a>
+        <a href="{{ path('patient_care_add_prescription', {patientRecord: patientRecord.id}) }}" class="primary-button"><i class="ri-capsule-line"></i> Ordonnance</a>
+        <a href="{{ path('patient_care_medical_file_pdf', {patientRecord: patientRecord.id, lang: 'fr'}) }}" class="primary-button" style="background: linear-gradient(135deg, #e74c3c, #c0392b); gap: 6px;"><i class="ri-file-pdf-2-line"></i> PDF FR</a>
+        <a href="{{ path('patient_care_medical_file_pdf', {patientRecord: patientRecord.id, lang: 'en'}) }}" class="primary-button" style="background: linear-gradient(135deg, #0f172a, #1e293b); gap: 6px;"><i class="ri-file-pdf-2-line"></i> PDF EN</a>
+        <a href="{{ path('patient_care_medical_file_pdf', {patientRecord: patientRecord.id, lang: 'ar'}) }}" class="primary-button" style="background: linear-gradient(135deg, #065f46, #047857); gap: 6px;"><i class="ri-file-pdf-2-line"></i> PDF AR</a>
+    </div>
+</section>
+
+<div class="hbox gap-5 align-start">
+    <!-- Colonne Gauche: Résumé Patient -->
+    <div class="vbox gap-4" style="width: 300px;">
+        <div class="surface-card" style="text-align: center; padding: 32px 20px;">
+            <div class="profile-avatar-wrap" style="width: 80px; height: 80px; font-size: 32px; border-radius: 20px; margin: 0 auto 16px;">
+                {{ patient.firstName|slice(0, 1)|upper }}{{ patient.lastName|slice(0, 1)|upper }}
+            </div>
+            <h3 style="margin-bottom: 8px; font-size: 18px; font-weight: 800; color: var(--text-main);">{{ patient.fullName }}</h3>
+            
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 24px 0;">
+            
+            <div class="vbox gap-3" style="text-align: left;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Contact d'Urgence</div>
+                    <div style="font-size: 14px; color: var(--text-main);">{{ patient.patientRecord ? patient.patientRecord.emergencyContact|default('Non renseigné') : 'Non renseigné' }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Adresse</div>
+                    <div style="font-size: 14px; color: var(--text-main);">{{ patient.patientRecord ? patient.patientRecord.address|default('N/A') : 'N/A' }}</div>
+                </div>
+            </div>
+            
+            <a href="{{ path('patient_care_upload_document', {patientRecord: patientRecord.id}) }}" class="secondary-button" style="width: 100%; margin-top: 24px;"><i class="ri-file-upload-line"></i> Importer Document</a>
+        </div>
+    </div>
+
+    <!-- Colonne Droite: Historique -->
+    <div class="flex-1 vbox gap-5">
+        
+        <!-- Antécédents Cliniques -->
+        <div class="surface-card">
+            <h3 style="margin-bottom: 16px; font-size: 16px; font-weight: 800; color: var(--text-main);"><i class="ri-clipboard-line"></i> Historique Clinique</h3>
+            {% if records is empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 20px;">Aucun dossier clinique trouvé.</p>
+            {% else %}
+                <div class="table-container table-shell">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Diagnostic</th>
+                                <th>Médecin</th>
+                                <th>Notes</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td>{{ r.createdAt|date('M d, Y') }}</td>
+                                <td><strong>{{ r.diagnosis }}</strong></td>
+                                <td>{{ r.doctor.fullName }}</td>
+                                <td style="font-size: 12px; color: var(--text-muted);">{{ r.notes|slice(0, 40) }}{{ r.notes|length > 40 ? '...' : '' }}</td>
+                                <td>
+                                    <a href="{{ path('patient_care_add_prescription', {patientRecord: patientRecord.id, record_id: r.id}) }}" class="secondary-button" style="padding: 4px 8px; font-size: 11px;">Prescrire</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Ordonnances Actives -->
+        <div class="surface-card">
+            <h3 style="margin-bottom: 16px; font-size: 16px; font-weight: 800; color: var(--text-main);"><i class="ri-capsule-line"></i> Ordonnances Actives</h3>
+            {% if prescriptions is empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 20px;">Aucune ordonnance émise.</p>
+            {% else %}
+                <div class="table-container table-shell">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Médicament</th>
+                                <th>Dosage</th>
+                                <th>Instructions</th>
+                                <th>Délivré le</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in prescriptions %}
+                            <tr>
+                                <td><strong>{{ p.medication }}</strong></td>
+                                <td>{{ p.dosage }}</td>
+                                <td style="font-size: 12px; color: var(--text-muted);">{{ p.instructions|default('-') }}</td>
+                                <td>{{ p.issuedAt|date('M d, Y') }}</td>
+                                <td style="text-align: right;">
+                                    <a href="{{ path('patient_care_prescription_pdf', {id: p.id}) }}" target="_blank" class="secondary-button" style="padding: 4px 10px; font-size: 11px; white-space: nowrap;">
+                                        <i class="ri-file-pdf-line"></i> PDF
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+
+        <!-- Journal de Santé -->
+        <div class="surface-card">
+            <h3 style="margin-bottom: 16px; font-size: 16px; font-weight: 800; color: var(--text-main);"><i class="ri-bar-chart-line"></i> Journal de Santé (Saisi par le Patient)</h3>
+            {% if journals is empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 20px;">Aucune entrée de journal.</p>
+            {% else %}
+                <div class="table-container table-shell">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Humeur</th>
+                                <th>Temp (°C)</th>
+                                <th>Symptômes</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for j in journals %}
+                            <tr>
+                                <td>{{ j.entryDate|date('Y-m-d') }}</td>
+                                <td>{{ j.mood|capitalize }}</td>
+                                <td>{{ j.temperature ? j.temperature ~ '°' : '-' }}</td>
+                                <td style="font-size: 12px; color: var(--text-muted);">{{ j.symptoms|default('Aucun') }}</td>
+                                <td style="font-size: 11px; color: var(--text-muted); max-width: 300px;">{{ j.notes|default('—') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

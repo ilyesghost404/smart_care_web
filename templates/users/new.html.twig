@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel Utilisateur - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Ajouter un Utilisateur</h1>
+        <p>Créez un nouveau compte au sein de la plateforme SmartCare.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-user-add-line" style="color: var(--primary);"></i> Informations du Compte
+            </h3>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Prénom</label>
+                    {{ form_widget(form.first_name, {'attr': {'class': 'input-p-modern', 'placeholder': 'Ex: Ahmed'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.first_name) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Nom de Famille</label>
+                    {{ form_widget(form.last_name, {'attr': {'class': 'input-p-modern', 'placeholder': 'Ex: Slimen'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.last_name) }}</div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Adresse Email</label>
+                    {{ form_widget(form.email, {'attr': {'class': 'input-p-modern', 'placeholder': 'exemple@smartcare.com'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.email) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Numéro de Téléphone</label>
+                    {{ form_widget(form.phone, {'attr': {'class': 'input-p-modern', 'placeholder': '+216 ...'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.phone) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Rôle & Niveau d'accès</label>
+                {{ form_widget(form.roles, {'attr': {'class': 'input-p-modern select2', 'id': 'user_roles_select'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.roles) }}</div>
+            </div>
+
+            <div class="input-group-modern" id="assigned-doctor-container" style="display: none;">
+                <label class="label-modern">Assigner un Médecin Référent (Optionnel)</label>
+                {{ form_widget(form.assignedDoctor, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.assignedDoctor) }}</div>
+            </div>
+
+            {% if form.plainPassword is defined %}
+                <div class="form-section-title-p" style="margin-top: 32px;">
+                    <i class="ri-lock-line" style="color: var(--primary);"></i> Sécurité du Compte
+                </div>
+                <div class="grid-2-col">
+                    <div class="input-group-modern">
+                        <label class="label-modern">Mot de Passe</label>
+                        {{ form_widget(form.plainPassword.first, {'attr': {'class': 'input-p-modern', 'placeholder': '••••••••'}}) }}
+                        <div class="text-danger-modern">{{ form_errors(form.plainPassword.first) }}</div>
+                    </div>
+                    <div class="input-group-modern">
+                        <label class="label-modern">Confirmer</label>
+                        {{ form_widget(form.plainPassword.second, {'attr': {'class': 'input-p-modern', 'placeholder': '••••••••'}}) }}
+                        <div class="text-danger-modern">{{ form_errors(form.plainPassword.second) }}</div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="modern-form-footer">
+                <a href="{{ path('users_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-check-line"></i> Créer l'Utilisateur
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const rolesSelect = document.getElementById('user_roles_select');
+    const doctorContainer = document.getElementById('assigned-doctor-container');
+
+    function toggleDoctorAssignment() {
+        if (!rolesSelect || !doctorContainer) return;
+        const selectedRoles = Array.from(rolesSelect.selectedOptions).map(option => option.value);
+        if (selectedRoles.includes('ROLE_PATIENT')) {
+            doctorContainer.style.display = 'block';
+        } else {
+            doctorContainer.style.display = 'none';
+        }
+    }
+
+    if (rolesSelect) {
+        rolesSelect.addEventListener('change', toggleDoctorAssignment);
+        // Small delay to ensure select2 initializes if applicable
+        setTimeout(toggleDoctorAssignment, 100);
+    }
+});
+</script>
+{% endblock %}

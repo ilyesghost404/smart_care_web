@@ -1,0 +1,346 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ (is_granted('ROLE_STAFF') ? 'Planifier une Consultation' : 'Prendre Rendez-vous') }} - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .booking-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .booking-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .booking-hero::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-icon-booking {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .booking-hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.03em;
+        }
+
+        .booking-hero p {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin: 8px 0 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-container-card {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+            border: 1px solid #f1f5f9;
+        }
+
+        .form-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 32px 0 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f8fafc;
+        }
+
+        .form-section-header i {
+            font-size: 20px;
+            color: var(--dark-blue);
+        }
+
+        .form-section-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-grid-booking {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .full-span { grid-column: span 2; }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-left: 4px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+
+        .field-input:focus {
+            border-color: var(--dark-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(57, 88, 134, 0.1);
+            outline: none;
+        }
+
+        .vitals-box-premium {
+            background: #fdfdfd;
+            border: 1px solid #f1f5f9;
+            border-radius: 20px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .vital-input-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .vital-input-wrap label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .booking-footer-btns {
+            margin-top: 48px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            padding-top: 32px;
+            border-top: 1px solid #f8fafc;
+        }
+
+        .btn-booking-save {
+            background: var(--dark-blue);
+            color: white;
+            padding: 14px 40px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(57, 88, 134, 0.2);
+        }
+
+        .btn-booking-save:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 12px 30px rgba(57, 88, 134, 0.3); }
+
+        .btn-booking-cancel {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 14px 40px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-booking-cancel:hover { background: #e2e8f0; }
+
+        .text-danger-small { color: #ef4444; font-size: 12px; margin-top: 4px; font-weight: 600; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="booking-page">
+    
+    <section class="booking-hero">
+        <div class="hero-icon-booking"><i class="ri-calendar-event-line"></i></div>
+        <h1>{{ (is_granted('ROLE_STAFF') ? 'Planifier une Consultation' : 'Prendre Rendez-vous') }}</h1>
+        <p>{{ (is_granted('ROLE_STAFF') ? 'Configurez les détails du rendez-vous pour le patient avec précision clinique.' : 'Choisissez votre médecin et votre créneau pour votre prochaine visite médicale.') }}</p>
+    </section>
+
+    <div class="form-container-card">
+        {{ form_start(form) }}
+            
+            <div class="form-section-header" style="margin-top: 0;">
+                <i class="ri-user-follow-line"></i>
+                <h3>Assignation Clinique</h3>
+            </div>
+
+            <div class="input-grid-booking">
+                {% if form.patient is defined %}
+                    <div class="field-group full-span">
+                        <label class="field-label">{{ form_label(form.patient) }}</label>
+                        {{ form_widget(form.patient, {'attr': {'class': 'field-input'}}) }}
+                        <div class="text-danger-small">{{ form_errors(form.patient) }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="field-group full-span">
+                    <label class="field-label">{{ form_label(form.doctor) }}</label>
+                    {{ form_widget(form.doctor, {'attr': {'class': 'field-input'}}) }}
+                    <div class="text-danger-small">{{ form_errors(form.doctor) }}</div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">{{ form_label(form.appointmentDate) }}</label>
+                    {{ form_widget(form.appointmentDate, {'attr': {'class': 'field-input'}}) }}
+                    <div class="text-danger-small">{{ form_errors(form.appointmentDate) }}</div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">{{ form_label(form.appointmentTime) }}</label>
+                    {{ form_widget(form.appointmentTime, {'attr': {'class': 'field-input'}}) }}
+                    <div class="text-danger-small">{{ form_errors(form.appointmentTime) }}</div>
+                </div>
+
+                <div class="field-group full-span">
+                    <label class="field-label">{{ form_label(form.service) }}</label>
+                    {{ form_widget(form.service, {'attr': {'class': 'field-input'}}) }}
+                    <div class="text-danger-small">{{ form_errors(form.service) }}</div>
+                </div>
+            </div>
+
+            <div class="form-section-header">
+                <i class="ri-heart-pulse-line"></i>
+                <h3>Détails Médicaux & Signes Vitaux</h3>
+            </div>
+
+            <div class="input-grid-booking">
+                {% if form.symptoms is defined %}
+                    <div class="field-group full-span">
+                        <label class="field-label">Symptômes rapportés</label>
+                        {{ form_widget(form.symptoms, {'attr': {'class': 'field-input', 'placeholder': 'Décrivez les symptômes observés...'}}) }}
+                        <div class="text-danger-small">{{ form_errors(form.symptoms) }}</div>
+                    </div>
+                {% endif %}
+
+                {% if form.heartRate is defined %}
+                    <div class="field-group full-span">
+                        <label class="field-label">Signes Vitaux (Données temps réel)</label>
+                        <div class="vitals-box-premium">
+                            <div class="vital-input-wrap">
+                                <label>Freq. Cardiaque</label>
+                                {{ form_widget(form.heartRate, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                            <div class="vital-input-wrap">
+                                <label>Freq. Resp.</label>
+                                {{ form_widget(form.respiratoryRate, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                            <div class="vital-input-wrap">
+                                <label>Systolique</label>
+                                {{ form_widget(form.systolicBp, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                            <div class="vital-input-wrap">
+                                <label>Diastolique</label>
+                                {{ form_widget(form.diastolicBp, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                            <div class="vital-input-wrap">
+                                <label>SpO2 %</label>
+                                {{ form_widget(form.spo2, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                            <div class="vital-input-wrap">
+                                <label>GCS</label>
+                                {{ form_widget(form.gcs, {'attr': {'class': 'field-input'}}) }}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="field-group full-span">
+                    <label class="field-label">{{ form_label(form.description) }}</label>
+                    {{ form_widget(form.description, {'attr': {'class': 'field-input', 'rows': '3', 'placeholder': 'Ajoutez des notes complémentaires...'}}) }}
+                    <div class="text-danger-small">{{ form_errors(form.description) }}</div>
+                </div>
+            </div>
+
+            <div class="booking-footer-btns">
+                <a href="{{ path('appointments_index') }}" class="btn-booking-cancel">Annuler</a>
+                <button type="submit" class="btn-booking-save">
+                    <i class="ri-check-double-line"></i> Confirmer la planification
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $(document).ready(function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Auto-fill logic for quick booking from other pages
+        const fields = ['doctor', 'date', 'time', 'symptoms', 'description'];
+        fields.forEach(field => {
+            const val = urlParams.get(field === 'doctor' ? 'doctor_name' : field);
+            if (val) {
+                if (field === 'doctor') {
+                    const norm = val.toLowerCase().trim();
+                    $('select[id*="_doctor"] option').each(function() {
+                        if ($(this).text().toLowerCase().includes(norm)) {
+                            $(this).prop('selected', true).parent().trigger('change');
+                        }
+                    });
+                } else {
+                    $(`input[id*="_${field}"], textarea[id*="_${field}"]`).val(val);
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

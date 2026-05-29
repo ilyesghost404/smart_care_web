@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Profil Médecin - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Mettre à jour le Profil Médical</h1>
+        <p>Mettez à jour la spécialité ou le numéro de licence du praticien.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-shield-user-line" style="color: var(--primary);"></i> Informations Professionnelles
+            </h3>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Utilisateur</label>
+                {{ form_widget(form.user, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.user) }}</div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Spécialisation</label>
+                {{ form_widget(form.specialization, {'attr': {'class': 'input-p-modern'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.specialization) }}</div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Numéro de Licence</label>
+                {{ form_widget(form.licenseNumber, {'attr': {'class': 'input-p-modern'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.licenseNumber) }}</div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('doctor_profiles_index') }}" class="btn-modern-cancel">Retour</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-save-fill"></i> Enregistrer
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

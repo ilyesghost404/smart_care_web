@@ -1,0 +1,106 @@
+<aside class="sidebar" style="max-height: 100vh; display: flex; flex-direction: column;">
+    <div class="sidebar-header" style="padding: 32px 24px;">
+        <div class="brand-lockup-p" style="display: flex; align-items: center; gap: 14px;">
+            <div class="logo-box-p" style="width: 48px; height: 48px; background: white; color: var(--dark-blue); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                M
+            </div>
+            <div style="display: flex; flex-direction: column;">
+                <span style="color: white; font-size: 1.2rem; font-weight: 900; letter-spacing: -0.5px; line-height: 1;">Medicare</span>
+                <span style="color: rgba(255,255,255,0.5); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">SmartCare Portal</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-scrollable-content" style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 10px;">
+        <div class="nav-group-label">{{ 'nav.group_navigation'|trans }}</div>
+    <a href="{{ path('app_dashboard') }}" class="nav-link {{ app.request.attributes.get('_route') == 'app_dashboard' ? 'active' : '' }}">
+        <i class="ri-home-smile-2-line"></i> <span>{{ 'nav.dashboard'|trans }}</span>
+    </a>
+    {% if is_granted('ROLE_RECEPTIONIST') and not is_granted('ROLE_ADMIN') %}
+    <a href="{{ path('payment_cnam') }}" class="nav-link {{ app.request.attributes.get('_route') == 'payment_cnam' ? 'active' : '' }}">
+        <i class="ri-bank-card-line"></i> <span>Facturation CNAM</span>
+    </a>
+    {% endif %}
+    {% if (is_granted('ROLE_RECEPTIONIST') or is_granted('ROLE_PATIENT')) and not is_granted('ROLE_ADMIN') %}
+    <a href="{{ path('payment_cnam_completed_bills') }}" class="nav-link {{ 'payment_cnam_completed_bills' in app.request.attributes.get('_route') ? 'active' : '' }}">
+        <i class="ri-file-list-3-line"></i> <span>{{ 'nav.invoices'|trans }}</span>
+    </a>
+    {% endif %}
+
+    
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="nav-group-label">Administration</div>
+        <a href="{{ path('doctor_profiles_index') }}" class="nav-link {{ 'doctor_profiles' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-stethoscope-line"></i> <span>Medecins</span>
+        </a>
+        <a href="{{ path('admin_patients_index') }}" class="nav-link {{ 'admin_patients' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-user-heart-line"></i> <span>Patients</span>
+        </a>
+        <a href="{{ path('receptionists_index') }}" class="nav-link {{ 'receptionists' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-team-line"></i> <span>Reception</span>
+        </a>
+        <a href="{{ path('services_index') }}" class="nav-link {{ 'services' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-hospital-line"></i> <span>Services</span>
+        </a>
+        <a href="{{ path('admin_doctor_trust_index') }}" class="nav-link {{ 'admin_doctor_trust' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-shield-user-line"></i> <span>Confiance et IA</span>
+        </a>
+    {% endif %}
+
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="nav-group-label">Equipe</div>
+        <a href="{{ path('users_index') }}" class="nav-link {{ 'users' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-group-line"></i> <span>Utilisateurs</span>
+        </a>
+    {% endif %}
+
+    {% if is_granted('ROLE_STAFF') and not is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('patients_index') }}" class="nav-link {{ 'patients' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-list-check-2"></i> <span>Mes patients</span>
+        </a>
+        <a href="{{ path('appointments_index') }}" class="nav-link {{ 'appointments' in app.request.attributes.get('_route') and 'new' not in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-calendar-todo-line"></i> <span>RDV</span>
+        </a>
+        <a href="{{ path('appointments_new') }}" class="nav-link {{ app.request.attributes.get('_route') == 'appointments_new' ? 'active' : '' }}">
+            <i class="ri-calendar-todo-line"></i> <span>Nouveau RDV</span>
+        </a>
+    {% endif %}
+
+    {% if is_granted('ROLE_PATIENT') and not is_granted('ROLE_STAFF') %}
+        <div class="nav-group-label">{{ 'nav.group_patient'|trans }}</div>
+        <a href="{{ path('appointments_index') }}" id="tour-sidebar-appointments" class="nav-link {{ 'appointments' in app.request.attributes.get('_route') and app.request.attributes.get('_route') != 'appointments_new' ? 'active' : '' }}">
+            <i class="ri-calendar-event-line"></i> <span>{{ 'nav.my_appointments'|trans }}</span>
+        </a>
+        <a href="{{ path('appointments_new') }}" id="tour-sidebar-take-rdv" class="nav-link {{ app.request.attributes.get('_route') == 'appointments_new' ? 'active' : '' }}">
+            <i class="ri-calendar-todo-line"></i> <span>{{ 'nav.book_appointment'|trans }}</span>
+        </a>
+        <a href="{{ path('assistant_index') }}" class="nav-link {{ 'assistant' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-robot-2-line"></i> <span>{{ 'nav.assistant_ai'|trans }}</span>
+        </a>
+        <a href="{{ path('patient_care_add_journal')|default('#') }}" class="nav-link {{ 'journal' in app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-book-line"></i> <span>{{ 'nav.health_journal'|trans }}</span>
+        </a>
+        <a href="{{ path('patient_care_my_health') }}" id="tour-sidebar-medical-file" class="nav-link {{ 'patient_care_my_health' == app.request.attributes.get('_route') ? 'active' : '' }}">
+            <i class="ri-folder-user-line"></i> <span>{{ 'nav.medical_file'|trans }}</span>
+        </a>
+    {% endif %}
+
+    <div class="nav-group-label">{{ 'nav.group_communication'|trans }}</div>
+    {% set unread_msg_count = render(controller('App\\Controller\\MessageController::unreadCount')) %}
+    <a href="{{ path('messages_inbox') }}" id="tour-sidebar-messaging" class="nav-link {{ 'messages' in app.request.attributes.get('_route') ? 'active' : '' }}" style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 10px;"><i class="ri-chat-3-line"></i> <span class="sidebar-text">{{ 'nav.messaging'|trans }}</span></span>
+        {% if unread_msg_count > 0 %}
+            <span class="badge-count">{{ unread_msg_count }}</span>
+        {% endif %}
+    </a>
+    </div>
+
+    <div class="sidebar-footer">
+
+
+        <a href="{{ path('app_logout') }}" class="nav-link nav-link-danger">
+            <i class="ri-logout-box-r-line"></i> <span>{{ 'nav.logout'|trans }}</span>
+        </a>
+    </div>
+</aside>

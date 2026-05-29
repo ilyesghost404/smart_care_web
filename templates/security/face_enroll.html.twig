@@ -1,0 +1,186 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Enregistrement Visage — SmartCare{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .face-enroll-container {
+        max-width: 600px;
+        margin: 40px auto;
+        text-align: center;
+    }
+
+    .camera-wrapper {
+        position: relative;
+        width: 400px;
+        height: 400px;
+        margin: 0 auto 30px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 4px solid var(--primary);
+        box-shadow: 0 0 30px rgba(var(--primary-rgb), 0.2);
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #video {
+        width: auto;
+        height: 100%;
+    }
+
+    .face-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        display: flex;
+        align-items: center; justify-content: center;
+        pointer-events: none;
+    }
+
+    .face-scanner-line {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: var(--primary);
+        box-shadow: 0 0 15px var(--primary);
+        top: 0;
+        animation: scan 3s linear infinite;
+        display: none;
+    }
+
+    @keyframes scan {
+        0% { top: 0; }
+        50% { top: 100%; }
+        100% { top: 0; }
+    }
+
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+
+    .status-loading { background: #fef3c7; color: #92400e; }
+    .status-ready { background: #dcfce7; color: #166534; }
+    .status-error { background: #fee2e2; color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="face-enroll-container">
+    <div class="card" style="padding: 40px;">
+        <h2 style="margin-bottom: 10px;">Enregistrement Biométrique</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">
+            Veuillez centrer votre visage dans le cercle pour renforcer la sécurité de votre compte Docteur.
+        </p>
+
+        <div id="status" class="status-badge status-loading">
+            <i class="ri-loader-4-line ri-spin"></i> Initialisation de l'IA...
+        </div>
+
+        <div class="camera-wrapper">
+            <video id="video" autoplay muted playsinline></video>
+            <div class="face-overlay">
+                <div class="face-scanner-line" id="scanner"></div>
+            </div>
+        </div>
+
+        <div id="actions" style="display: none;">
+            <button class="primary-button" id="captureBtn" style="padding: 12px 30px; font-size: 16px;">
+                <i class="ri-camera-lens-line"></i> Enregistrer mon visage
+            </button>
+        </div>
+
+        <div id="result" style="display: none; margin-top: 20px;">
+            <p class="status-badge status-ready"><i class="ri-checkbox-circle-line"></i> Visage enregistré avec succès !</p>
+            <br>
+            <a href="{{ path('app_dashboard') }}" class="secondary-button">Retour au Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+    const video = document.getElementById('video');
+    const status = document.getElementById('status');
+    const scanner = document.getElementById('scanner');
+    const captureBtn = document.getElementById('captureBtn');
+    const actions = document.getElementById('actions');
+    const result = document.getElementById('result');
+
+    // Use models from a reliable CDN
+    const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
+
+    async function init() {
+        try {
+            status.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Chargement des modèles IA...';
+            await Promise.all([
+                faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+                faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+            ]);
+
+            status.innerHTML = '<i class="ri-video-add-line"></i> Activation de la caméra...';
+            const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+            video.srcObject = stream;
+            
+            video.onplay = () => {
+                status.className = 'status-badge status-ready';
+                status.innerHTML = '<i class="ri-check-line"></i> Prêt pour le scan';
+                scanner.style.display = 'block';
+                actions.style.display = 'block';
+            };
+        } catch (err) {
+            status.className = 'status-badge status-error';
+            status.innerHTML = '❌ Erreur: ' + err.message;
+            console.error(err);
+        }
+    }
+
+    captureBtn.onclick = async () => {
+        captureBtn.disabled = true;
+        captureBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Analyse en cours...';
+
+        const detection = await faceapi.detectSingleFace(video).withFaceLandmarks().withFaceDescriptor();
+
+        if (!detection) {
+            alert("Visage non détecté. Assurez-vous d'être dans un endroit éclairé.");
+            captureBtn.disabled = false;
+            captureBtn.innerHTML = '<i class="ri-camera-lens-line"></i> Enregistrer mon visage';
+            return;
+        }
+
+        // Send descriptor to server
+        const descriptor = Array.from(detection.descriptor);
+        
+        try {
+            const resp = await fetch('{{ path("api_face_save") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ descriptor: descriptor })
+            });
+            
+            const data = await resp.json();
+            if (data.success) {
+                actions.style.display = 'none';
+                status.style.display = 'none';
+                scanner.style.display = 'none';
+                result.style.display = 'block';
+            } else {
+                throw new Error(data.error);
+            }
+        } catch (err) {
+            alert("Erreur lors de la sauvegarde : " + err.message);
+            captureBtn.disabled = false;
+        }
+    };
+
+    init();
+</script>
+{% endblock %}

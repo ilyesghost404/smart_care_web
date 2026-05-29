@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartCare Hospital System{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('css/aqua.css') }}?v=2.0.0">
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Driver.js for Onboarding -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+    <style>
+        /* Base styles already in aqua.css, adding small utility classes if needed */
+        .notif-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 30px;
+            width: 320px;
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+            z-index: 1000;
+            display: none;
+        }
+        .notif-dropdown.show { display: block; }
+        .profile-dropdown.show { display: block !important; }
+        .profile-arrow { transition: transform 0.25s ease; }
+        .profile-pill-container.show .profile-arrow { transform: rotate(180deg); }
+
+        /* Material 3 Premium Touches */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #C4C7C5; border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #8E918F; background-clip: content-box; }
+        
+        /* Interactive Ripple & Input Focus Ring */
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 2px var(--primary-light) !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn, button, .nav-link, a.card {
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .nav-link:active, button:active {
+            transform: scale(0.96);
+        }
+    </style>
+    <script>
+        // Apply theme immediately to prevent flashing
+        (function() {
+            const savedTheme = localStorage.getItem('smartcare-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+<body class="app-body">
+
+<div class="layout">
+    <!-- Sidebar -->
+    {{ include('components/_sidebar.html.twig') }}
+
+    <main class="main-content">
+        <!-- Top Bar -->
+        {% if app.user %}
+            {% set role_label = 'Patient' %}
+            {% if is_granted('ROLE_ADMIN') %}
+                {% set role_label = 'Admin' %}
+            {% elseif is_granted('ROLE_DOCTOR') %}
+                {% set role_label = 'Medecin' %}
+            {% elseif is_granted('ROLE_RECEPTIONIST') %}
+                {% set role_label = 'Reception' %}
+            {% endif %}
+
+            <div class="topbar-shell">
+                <div class="topbar-main">
+                    <div class="topbar-left">
+                        <button class="topbar-menu-button" id="sidebar-toggle" aria-label="Ouvrir le menu">
+                            <i class="ri-menu-2-line"></i>
+                        </button>
+
+                        <div class="search-field-container">
+                            <span class="topbar-search-icon"><i class="ri-search-line"></i></span>
+                            <input type="text" class="search-field" placeholder="Rechercher un patient, rendez-vous ou service">
+                        </div>
+                    </div>
+
+                    <div class="topbar-actions">
+                        <div class="language-switch-bar" style="margin-right: 10px;">
+                            <a href="{{ path('switch_locale', {locale: 'fr'}) }}" class="lang-switch-item {% if app.request.locale == 'fr' %}active{% endif %}">FR</a>
+                            <a href="{{ path('switch_locale', {locale: 'en'}) }}" class="lang-switch-item {% if app.request.locale == 'en' %}active{% endif %}">EN</a>
+                            <a href="{{ path('switch_locale', {locale: 'tn'}) }}" class="lang-switch-item {% if app.request.locale == 'tn' %}active{% endif %}" title="Tunisien">TN</a>
+                        </div>
+                        <button class="topbar-refresh-button" id="theme-toggle" title="Changer de theme">
+                            <i class="ri-moon-line" id="theme-icon"></i>
+                        </button>
+
+                        <button class="topbar-refresh-button" onclick="window.location.reload()" title="Actualiser">
+                            <i class="ri-refresh-line"></i>
+                        </button>
+
+                        {% if is_granted('ROLE_PATIENT') %}
+                        <button class="topbar-refresh-button" id="start-tour-btn" title="Guide Interactif (Besoin d'aide ?)" style="background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border);">
+                            <i class="ri-question-mark"></i>
+                        </button>
+                        {% endif %}
+
+                        <div class="topbar-status-pill">
+                            <div class="topbar-status-dot"></div>
+                            <span class="topbar-status-text">En ligne</span>
+                        </div>
+
+                        {% set unread_count = render(controller('App\\Controller\\NotificationController::unreadCount')) %}
+                        <div class="topbar-notify-button" id="tour-notifications">
+                            <i class="ri-notification-3-line"></i>
+                            <div id="notif-badge-global" class="notification-badge" style="{{ unread_count > 0 ? '' : 'display: none;' }}">{{ unread_count }}</div>
+
+                            <div id="notif-dropdown" class="notif-dropdown">
+                                <div style="padding: 1rem; text-align: center;">Chargement...</div>
+                            </div>
+                        </div>
+
+                        <div class="profile-pill-container" id="tour-profile" style="position: relative;">
+                            <div class="profile-pill" style="cursor: pointer; display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 8px 16px 8px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: all 0.25s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 18px rgba(0,0,0,0.06)'; this.style.borderColor='var(--primary)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.03)'; this.style.borderColor='var(--border)';">
+                                <div class="profile-avatar-wrap">
+                                    {{ app.user.firstName|default(app.user.fullName)|slice(0, 1)|upper }}{{ app.user.lastName|default('')|slice(0, 1)|upper }}
+                                </div>
+                                <div class="profile-copy" style="display: flex; flex-direction: column;">
+                                    <span class="profile-name" style="font-size: 13px; font-weight: 800; color: var(--text-main); display: block;">{{ app.user.fullName }}</span>
+                                    <span class="profile-role" style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); display: block;">{{ role_label }}</span>
+                                </div>
+                                <i class="ri-arrow-down-s-line profile-arrow" style="font-size: 16px; color: var(--text-muted);"></i>
+                            </div>
+
+                            <div id="profile-dropdown" class="profile-dropdown" style="position: absolute; top: 100%; right: 0; width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08); z-index: 1000; display: none; padding: 8px; margin-top: 10px; transition: all 0.2s ease;">
+                                <a href="{{ path('users_edit', {id: app.user.id}) }}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-main); font-size: 14px; font-weight: 600; border-radius: 10px; transition: all 0.2s;" onmouseover="this.style.background='var(--primary-light)'; this.style.color='var(--primary)';" onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)';">
+                                    <i class="ri-user-line" style="font-size: 18px;"></i> Mon Profil
+                                </a>
+                                <div style="border-top: 1px solid var(--border); margin: 6px 8px;"></div>
+                                <a href="{{ path('app_logout') }}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--danger); font-size: 14px; font-weight: 700; border-radius: 10px; transition: all 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.08)';" onmouseout="this.style.background='transparent';">
+                                    <i class="ri-logout-box-r-line" style="font-size: 18px;"></i> Déconnexion
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="content-wrapper">
+            <!-- Flash Messages -->
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<!-- Global Loading Overlay -->
+<div id="loading-overlay">
+    <div class="loader-spinner"></div>
+    <div style="color: var(--primary); font-weight: 600; font-size: 14px;">Chargement en cours...</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+
+    // Sidebar Toggle Logic
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const toggleIcon = sidebarToggle ? sidebarToggle.querySelector('i') : null;
+    const sidebar = document.querySelector('.sidebar');
+    const layout = document.querySelector('.layout');
+
+    function updateToggleIcon() {
+        if (!toggleIcon) return;
+        if (window.innerWidth > 1024) {
+            const isCollapsed = layout.classList.contains('layout-collapsed');
+            toggleIcon.className = isCollapsed ? 'ri-menu-unfold-line' : 'ri-menu-fold-line';
+        } else {
+            toggleIcon.className = 'ri-menu-2-line';
+        }
+    }
+
+    if (sidebarToggle) {
+        // Restore Desktop Sidebar State immediately
+        if (window.innerWidth > 1024 && localStorage.getItem('sidebar-collapsed') === 'true') {
+            layout.classList.add('layout-collapsed');
+            updateToggleIcon();
+        }
+
+        sidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            // Desktop Collapse Toggle
+            if (window.innerWidth > 1024) {
+                layout.classList.toggle('layout-collapsed');
+                localStorage.setItem('sidebar-collapsed', layout.classList.contains('layout-collapsed'));
+                updateToggleIcon();
+                return;
+            }
+
+            // Mobile Drawer Toggle
+            sidebar.classList.toggle('active');
+            updateToggleIcon();
+            
+            let overlay = document.querySelector('.sidebar-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'sidebar-overlay';
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', () => {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    updateToggleIcon();
+                });
+            }
+            
+            if (sidebar.classList.contains('active')) {
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        });
+    }
+
+    const sidebarClose = document.getElementById('sidebar-close');
+    if (sidebarClose) {
+        sidebarClose.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            const overlay = document.querySelector('.sidebar-overlay');
+            if (overlay) overlay.classList.remove('active');
+        });
+    }
+
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    if (themeToggle) {
+        // Initial icon state
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+            themeIcon.classList.replace('ri-moon-line', 'ri-sun-line');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('smartcare-theme', newTheme);
+            
+            if (newTheme === 'dark') {
+                themeIcon.classList.replace('ri-moon-line', 'ri-sun-line');
+            } else {
+                themeIcon.classList.replace('ri-sun-line', 'ri-moon-line');
+            }
+        });
+    }
+
+    function fetchLatestNotifications() {
+        fetch('{{ path('notifications_latest') }}')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('notif-dropdown').innerHTML = html;
+            });
+    }
+
+    function markDropdownRead(event, id) {
+        event.preventDefault();
+        const url = event.currentTarget.href;
+        
+        fetch('/notifications/' + id + '/read', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).finally(() => {
+            window.location.href = url;
+        });
+    }
+
+    $(document).ready(function() {
+        // Profile Pill Click Toggle
+        $('.profile-pill').on('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            $('.profile-pill-container').toggleClass('show');
+            $('#profile-dropdown').toggleClass('show');
+            $('#notif-dropdown').removeClass('show');
+        });
+
+        // Notifications Click Toggle
+        $('.topbar-notify-button').on('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            const dropdown = $('#notif-dropdown');
+            dropdown.toggleClass('show');
+            $('#profile-dropdown').removeClass('show');
+
+            if (dropdown.hasClass('show')) {
+                fetchLatestNotifications();
+            }
+        });
+
+        // Close dropdowns on document click
+        $(document).on('click', function() {
+            $('.profile-pill-container').removeClass('show');
+            $('#profile-dropdown').removeClass('show');
+            $('#notif-dropdown').removeClass('show');
+        });
+
+        // Prevent dropdown internal clicks from closing them
+        $('#profile-dropdown, #notif-dropdown').on('click', function(e) {
+            e.stopPropagation();
+        });
+
+        if ($('.select2').length > 0) {
+            $('.select2').select2({ width: '100%' });
+        }
+
+        // Show loading overlay on form submission
+        $('form').on('submit', function() {
+            $('#loading-overlay').css('display', 'flex');
+        });
+
+        // Show loading when clicking links that might take time (optional, e.g., pagination)
+        $('.pagination-btn').on('click', function() {
+            if (!$(this).hasClass('disabled') && !$(this).hasClass('active')) {
+                $('#loading-overlay').css('display', 'flex');
+            }
+        });
+    });
+</script>
+
+{% if app.user %}    <!-- Floating AI Bubble -->
+    <div class="ai-floating-bubble" id="ai-bubble-toggle" title="Medicare Assistant IA">
+        <i class="ri-stethoscope-line"></i>
+        <div class="ai-pulse-dot"></div>
+    </div>
+
+    <!-- AI Chat Drawer -->
+    <div class="ai-chat-drawer" id="ai-drawer">
+        <div class="ai-chat-header" style="background: linear-gradient(135deg, #395886 0%, #2c4a75 50%, #1e3a5f 100%); padding: 20px 22px; color: white; display: flex; align-items: center; justify-content: space-between; border-bottom: none;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 42px; height: 42px; background: white; color: #395886; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                    M
+                </div>
+                <div>
+                    <h4 style="margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.3px;">Medicare Copilot</h4>
+                    <span style="font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 5px; margin-top: 3px; color: rgba(255,255,255,0.7);">
+                        <span style="width: 7px; height: 7px; background: #34d399; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px rgba(52,211,153,0.6);"></span> Assistant IA Clinique
+                    </span>
+                </div>
+            </div>
+            <button id="ai-drawer-close" style="background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; font-size: 18px; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+
+        <div class="ai-chat-body" id="ai-chat-messages" style="flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; background: #f8fafc;">
+            <div class="ai-msg ai-msg-bot" style="align-self: flex-start; max-width: 85%; background: white; border: 1px solid #e2e8f0; padding: 14px 18px; border-radius: 20px 20px 20px 6px; font-size: 13px; line-height: 1.6; color: #1e293b; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <strong style="color: #395886;">👋 Bonjour / عالسلامة !</strong><br>
+                Je suis votre assistant Medicare. Que puis-je faire pour vous ?<br>
+                <span style="color: #628ecb; font-weight: 600;">نجم نعاونك ونرشدك في السيستام ! 😊</span>
+            </div>
+        </div>
+
+        <!-- Suggestion Chips -->
+        <div style="padding: 12px 22px; display: flex; gap: 8px; overflow-x: auto; border-top: 1px solid #e2e8f0; background: white;" class="ai-chips-container">
+            <span class="ai-chip" onclick="sendAiChip('Prendre rendez-vous')" style="white-space: nowrap; font-size: 11px; font-weight: 700; padding: 7px 14px; background: #f0f4fa; border: 1px solid #d6e0f0; border-radius: 20px; color: #395886; cursor: pointer; transition: all 0.2s ease;">📅 Prendre RDV</span>
+            <span class="ai-chip" onclick="sendAiChip('Où est mon dossier médical ?')" style="white-space: nowrap; font-size: 11px; font-weight: 700; padding: 7px 14px; background: #f0f4fa; border: 1px solid #d6e0f0; border-radius: 20px; color: #395886; cursor: pointer; transition: all 0.2s ease;">📂 Mon Dossier</span>
+            <span class="ai-chip" onclick="sendAiChip('Comment ça marche ?')" style="white-space: nowrap; font-size: 11px; font-weight: 700; padding: 7px 14px; background: #f0f4fa; border: 1px solid #d6e0f0; border-radius: 20px; color: #395886; cursor: pointer; transition: all 0.2s ease;">🤔 Aide</span>
+        </div>
+
+        <div class="ai-chat-footer" style="padding: 16px 22px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; background: white; border-radius: 0 0 24px 24px;">
+            <input type="text" id="ai-chat-input" placeholder="Posez une question..." style="flex: 1; padding: 11px 16px; border-radius: 14px; border: 1.5px solid #e2e8f0; font-size: 13px; font-weight: 500; background: #f8fafc; color: #1e293b; outline: none; transition: all 0.2s ease;">
+            <button id="ai-voice-btn" style="background: rgba(57,88,134,0.08); border: none; color: #395886; cursor: pointer; font-size: 18px; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;"><i class="ri-mic-line"></i></button>
+            <button id="ai-send-btn" style="background: #395886; border: none; color: white; cursor: pointer; font-size: 18px; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(57,88,134,0.3);"><i class="ri-send-plane-2-line"></i></button>
+        </div>
+    </div>
+
+    <style>
+        /* Floating AI Bubble — Medicare Brand */
+        .ai-floating-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #395886, #2c4a75);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(57, 88, 134, 0.4);
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        .ai-floating-bubble:hover {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 0 15px 40px rgba(57, 88, 134, 0.55);
+        }
+        .ai-floating-bubble i {
+            font-size: 26px;
+        }
+        .ai-pulse-dot {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 14px;
+            height: 14px;
+            background: #34d399;
+            border: 2px solid white;
+            border-radius: 50%;
+            animation: aiPulse 2s infinite;
+        }
+        @keyframes aiPulse {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+
+        /* Medicare Chat Drawer */
+        .ai-chat-drawer {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 390px;
+            height: 560px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18);
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(30px) scale(0.95);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        [data-theme="dark"] .ai-chat-drawer {
+            background: #0f172a;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        [data-theme="dark"] .ai-chat-drawer .ai-chat-body { background: #0f172a !important; }
+        [data-theme="dark"] .ai-chat-drawer .ai-msg-bot { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+        [data-theme="dark"] .ai-chat-drawer .ai-chips-container { background: #1e293b !important; border-color: #334155 !important; }
+        [data-theme="dark"] .ai-chat-drawer .ai-chip { background: #0f172a !important; border-color: #334155 !important; color: #93c5fd !important; }
+        [data-theme="dark"] .ai-chat-drawer .ai-chat-footer { background: #1e293b !important; border-color: #334155 !important; }
+        [data-theme="dark"] .ai-chat-drawer #ai-chat-input { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+
+        .ai-chat-drawer.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+        .ai-msg {
+            word-wrap: break-word;
+            white-space: pre-line;
+            animation: msgFadeIn 0.3s ease forwards;
+        }
+        @keyframes msgFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ai-chip:hover {
+            background: rgba(57, 88, 134, 0.1) !important;
+            border-color: #395886 !important;
+            transform: translateY(-1px);
+        }
+        .ai-chips-container::-webkit-scrollbar {
+            display: none;
+        }
+        #ai-chat-input:focus {
+            border-color: #395886 !important;
+            box-shadow: 0 0 0 3px rgba(57,88,134,0.1) !important;
+            background: white !important;
+        }
+        #ai-voice-btn:hover { background: rgba(57,88,134,0.15) !important; }
+        #ai-send-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            const bubble = $('#ai-bubble-toggle');
+            const drawer = $('#ai-drawer');
+            const closeBtn = $('#ai-drawer-close');
+            const sendBtn = $('#ai-send-btn');
+            const voiceBtn = $('#ai-voice-btn');
+            const chatInput = $('#ai-chat-input');
+            const messagesArea = $('#ai-chat-messages');
+
+            bubble.on('click', function() {
+                drawer.toggleClass('show');
+            });
+
+            closeBtn.on('click', function() {
+                drawer.removeClass('show');
+            });
+
+            // Handle Input Submission
+            function submitMessage() {
+                const text = chatInput.val().trim();
+                if (!text) return;
+
+                chatInput.val('');
+
+                // Append user bubble
+                messagesArea.append(`
+                    <div class="ai-msg ai-msg-user" style="align-self: flex-end; max-width: 85%; background: #395886; color: white; padding: 12px 16px; border-radius: 18px 18px 4px 18px; font-size: 13px; line-height: 1.5; box-shadow: 0 4px 12px rgba(57, 88, 134, 0.2); margin-top: 8px;">
+                        ${text}
+                    </div>
+                `);
+                scrollBottom();
+
+                // Append typing indicator
+                const typingId = 'typing-' + Date.now();
+                messagesArea.append(`
+                    <div id="${typingId}" class="ai-msg ai-msg-bot" style="align-self: flex-start; max-width: 85%; background: white; border: 1px solid #e2e8f0; padding: 14px 18px; border-radius: 20px 20px 20px 6px; font-size: 13px; color: #64748b; margin-top: 8px;">
+                        <i class="ri-loader-4-line" style="animation: spin 1s infinite linear; display: inline-block;"></i> L'assistant réfléchit...
+                    </div>
+                `);
+                scrollBottom();
+
+                // Make AJAX Call
+                fetch('/assistant-api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    $('#' + typingId).remove();
+                    if (data.error) {
+                        appendBotMessage('⚠️ Une erreur est survenue lors de l\'envoi du message.');
+                    } else {
+                        let html = data.response;
+                        if (data.navigation_target) {
+                            html += `
+                                <div style="margin-top: 10px;">
+                                    <a href="${data.navigation_target}" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 11px; font-weight: 700; border-radius: 10px; text-decoration: none; background: #395886; color: white; transition: all 0.2s; box-shadow: 0 2px 8px rgba(57,88,134,0.2);">
+                                        <i class="ri-navigation-line"></i> ${data.navigation_label || 'Y aller'}
+                                    </a>
+                                </div>
+                            `;
+                        }
+                        appendBotMessage(html);
+                    }
+                })
+                .catch(() => {
+                    $('#' + typingId).remove();
+                    appendBotMessage('⚠️ Connexion impossible avec l\'assistant IA.');
+                });
+            }
+
+            function appendBotMessage(html) {
+                messagesArea.append(`
+                    <div class="ai-msg ai-msg-bot" style="align-self: flex-start; max-width: 85%; background: white; border: 1px solid #e2e8f0; padding: 14px 18px; border-radius: 20px 20px 20px 6px; font-size: 13px; line-height: 1.6; color: #1e293b; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-top: 8px;">
+                        ${html}
+                    </div>
+                `);
+                scrollBottom();
+            }
+
+            function scrollBottom() {
+                messagesArea.animate({ scrollTop: messagesArea[0].scrollHeight }, 200);
+            }
+
+            // Keyboard/Clicks
+            sendBtn.on('click', submitMessage);
+            chatInput.on('keypress', function(e) {
+                if (e.which === 13) submitMessage();
+            });
+
+            window.sendAiChip = function(text) {
+                chatInput.val(text);
+                submitMessage();
+            };
+
+            // Real Voice Speech Recognition (Web Speech API) with Simulation Fallback
+            let recognition = null;
+            let isRecording = false;
+            try {
+                if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'ar-TN'; // Tunisian dialect / Arabic voice recognition
+                    recognition.continuous = true; // Keep recording continuously on pauses!
+                    recognition.interimResults = true; // Real-time word updates!
+
+                    recognition.onstart = function() {
+                        isRecording = true;
+                        voiceBtn.css('background', 'rgba(239, 68, 68, 0.2)').css('color', '#ef4444');
+                        chatInput.val('');
+                        chatInput.attr('placeholder', '🎙️ Écoute active... Cliquez sur le micro pour arrêter');
+                    };
+
+                    recognition.onresult = function(event) {
+                        let transcript = '';
+                        for (let i = 0; i < event.results.length; ++i) {
+                            transcript += event.results[i][0].transcript;
+                        }
+                        chatInput.val(transcript);
+                    };
+
+                    recognition.onerror = function(event) {
+                        console.error('Speech recognition error:', event.error);
+                        voiceBtn.css('background', 'rgba(59, 130, 246, 0.1)').css('color', '#3b82f6');
+                        chatInput.attr('placeholder', 'Posez votre question...');
+                        isRecording = false;
+                    };
+
+                    recognition.onend = function() {
+                        voiceBtn.css('background', 'rgba(59, 130, 246, 0.1)').css('color', '#3b82f6');
+                        chatInput.attr('placeholder', 'Posez votre question...');
+                        isRecording = false;
+                    };
+                }
+            } catch (e) {
+                console.warn('Speech Recognition blocked on HTTP origin:', e);
+                recognition = null;
+            }
+
+            voiceBtn.on('click', function() {
+                if (recognition) {
+                    if (isRecording) {
+                        recognition.stop();
+                    } else {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            recognition.stop();
+                        }
+                    }
+                } else {
+                    // Fallback to beautiful simulated voice booking if browser speech recognition is not supported
+                    voiceBtn.css('background', 'rgba(239, 68, 68, 0.15)').css('color', '#ef4444');
+                    chatInput.val('🎙️ [Simulation] Enregistrement...');
+                    setTimeout(() => {
+                        voiceBtn.css('background', 'rgba(59, 130, 246, 0.1)').css('color', '#3b82f6');
+                        chatInput.val('n7eb na3mel rendez-vous 3andek doctor oussema hmida m3a 15:00 khater 9albi youja3 fiya');
+                        submitMessage();
+                    }, 1500);
+                }
+            });
+        });
+    </script>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

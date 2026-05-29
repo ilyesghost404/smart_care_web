@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Service - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Modifier la Prestation</h1>
+        <p>Ajustez la configuration tarifaire ou descriptive du service.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ include('services/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+    </div>
+</div>
+{% endblock %}

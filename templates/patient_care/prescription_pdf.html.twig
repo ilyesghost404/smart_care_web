@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #1e293b; line-height: 1.6; margin: 0; padding: 0; }
+        .page { padding: 40px; }
+        
+        /* Header */
+        .header { border-bottom: 2px solid #2b77d1; padding-bottom: 20px; margin-bottom: 30px; }
+        .hospital-name { font-size: 24px; font-weight: bold; color: #2b77d1; margin: 0; }
+        .hospital-info { font-size: 11px; color: #64748b; margin-top: 5px; }
+        
+        /* Document Info */
+        .doc-title-container { text-align: center; margin-bottom: 40px; }
+        .doc-title { font-size: 20px; font-weight: bold; border-bottom: 1px solid #e2e8f0; display: inline-block; padding: 0 40px 10px; text-transform: uppercase; }
+        
+        /* Patient & Date */
+        .meta-container { margin-bottom: 30px; display: table; width: 100%; }
+        .meta-left { display: table-cell; width: 50%; vertical-align: top; }
+        .meta-right { display: table-cell; width: 50%; vertical-align: top; text-align: right; }
+        
+        .label { font-size: 10px; font-weight: bold; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px; }
+        .value { font-size: 14px; font-weight: 500; }
+        
+        /* Prescription Content */
+        .prescription-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 25px; margin-bottom: 50px; min-height: 300px; }
+        .medication { font-size: 18px; font-weight: bold; color: #0f172a; margin-bottom: 10px; }
+        .dosage { font-size: 14px; color: #2b77d1; font-weight: 600; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #cbd5e1; }
+        .instructions-label { font-size: 12px; font-weight: bold; margin-bottom: 8px; display: block; }
+        .instructions { font-size: 14px; font-style: italic; white-space: pre-wrap; }
+        
+        /* Footer / Signature */
+        .signature-container { margin-top: 60px; text-align: right; }
+        .doctor-name { font-size: 16px; font-weight: bold; }
+        .doctor-spec { font-size: 12px; color: #64748b; }
+        .signature-line { margin-top: 40px; border-top: 1px solid #94a3b8; width: 200px; display: inline-block; }
+        
+        /* Watermark-like footer */
+        .page-footer { position: fixed; bottom: 30px; left: 40px; right: 40px; font-size: 9px; color: #94a3b8; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <h1 class="hospital-name">SMARTCARE HOSPITAL</h1>
+            <div class="hospital-info">
+                123 Boulevard Médical, 75000 Paris<br>
+                Tél: +33 1 23 45 67 89 | contact@smartcare.fr
+            </div>
+        </div>
+
+        <div class="doc-title-container">
+            <div class="doc-title">Ordonnance Médicale</div>
+        </div>
+
+        <div class="meta-container">
+            <div class="meta-left">
+                <span class="label">Patient</span>
+                <span class="value">{{ prescription.patient.fullName }}</span>
+            </div>
+            <div class="meta-right">
+                <span class="label">Date d'émission</span>
+                <span class="value">{{ prescription.issuedAt|date('d F Y', 'Europe/Paris') }}</span>
+            </div>
+        </div>
+
+        <div class="prescription-box">
+            <div class="medication">{{ prescription.medication }}</div>
+            <div class="dosage">Posologie : {{ prescription.dosage }}</div>
+            
+            <span class="instructions-label">Instructions complémentaires :</span>
+            <div class="instructions">
+                {{ prescription.instructions|default('Aucune instruction particulière.') }}
+            </div>
+        </div>
+
+        <div class="signature-container">
+            <span class="label">Médecin prescripteur</span>
+            <div class="doctor-name">Dr. {{ prescription.doctor.fullName }}</div>
+            <div class="doctor-spec">
+                {% if prescription.doctor.doctorProfile and prescription.doctor.doctorProfile.specialization %}
+                    Spécialiste en {{ prescription.doctor.doctorProfile.specialization }}
+                {% else %}
+                    Médecin Praticien
+                {% endif %}
+            </div>
+            <div class="signature-line"></div>
+            <div style="font-size: 10px; font-style: italic; margin-top: 5px;">Signature & Tampon</div>
+        </div>
+
+        <div class="page-footer">
+            Document généré électroniquement par SmartCare v2.0 - {{ "now"|date('d/m/Y H:i') }}<br>
+            ID Ordonnance: {{ prescription.id }}
+        </div>
+    </div>
+</body>
+</html>

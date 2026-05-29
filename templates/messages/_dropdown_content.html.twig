@@ -1,0 +1,73 @@
+<div class="dropdown-header">
+    <span>Messages</span>
+    {% if unread_count > 0 %}
+        <span class="badge badge-primary messenger-badge">{{ unread_count }}</span>
+    {% endif %}
+</div>
+
+<div class="dropdown-items messenger-list">
+    {% for conv in conversations %}
+        {% set msg = conv.message %}
+        {% set other = conv.otherUser %}
+        <a href="{{ path('messages_chat', {id: other.id}) }}" 
+           class="dropdown-item messenger-item {% if not msg.isRead and msg.receiver.id == app.user.id %}unread{% endif %}">
+            <div class="messenger-avatar">
+                {{ other.fullName|slice(0, 1) }}
+            </div>
+            <div class="messenger-details">
+                <div class="messenger-name">{{ other.fullName }}</div>
+                <div class="messenger-snippet">
+                    {% if msg.sender.id == app.user.id %}
+                        <span class="you-prefix">You: </span>
+                    {% endif %}
+                    {{ msg.content|slice(0, 50) }}{% if msg.content|length > 50 %}...{% endif %}
+                </div>
+                <div class="messenger-time">{{ msg.sentAt|date('D, H:i') }}</div>
+            </div>
+            {% if not msg.isRead and msg.receiver.id == app.user.id %}
+                <div class="unread-dot"></div>
+            {% endif %}
+        </a>
+    {% else %}
+        <div class="dropdown-item empty">No conversations yet</div>
+    {% endfor %}
+</div>
+
+<div class="dropdown-footer">
+    <a href="{{ path('messages_inbox') }}">Go to Messenger</a>
+</div>
+
+<style>
+.messenger-item {
+    display: flex !important;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 1rem !important;
+}
+.messenger-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.messenger-details { flex: 1; overflow: hidden; }
+.messenger-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); margin-bottom: 2px; }
+.messenger-snippet { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.messenger-time { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+.you-prefix { color: var(--text-muted); font-weight: 500; }
+.unread-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.messenger-item.unread .messenger-name { color: var(--text-main); font-weight: 700; }
+.messenger-item.unread .messenger-snippet { color: var(--text-main); font-weight: 500; }
+</style>

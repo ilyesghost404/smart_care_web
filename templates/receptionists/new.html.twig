@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Réceptionniste - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Ajouter un Réceptionniste</h1>
+                <p>Enregistrez un nouveau collaborateur administratif pour la gestion des entrées et de la facturation.</p>
+            </div>
+            <a href="{{ path('receptionists_index') }}" class="btn-modern-cancel" style="background: rgba(255,255,255,0.15); border: none; color: white !important; border-radius: 14px; font-weight: 700;">
+                <i class="ri-arrow-left-line"></i> Retour
+            </a>
+        </div>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-team-line" style="color: var(--primary);"></i> Informations Personnelles
+            </h3>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Prénom</label>
+                    {{ form_widget(form.first_name, {'attr': {'class': 'input-p-modern', 'placeholder': 'Prénom'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.first_name) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Nom de Famille</label>
+                    {{ form_widget(form.last_name, {'attr': {'class': 'input-p-modern', 'placeholder': 'Nom'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.last_name) }}</div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Adresse Email</label>
+                    {{ form_widget(form.email, {'attr': {'class': 'input-p-modern', 'placeholder': 'email@clinique.com'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.email) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Téléphone</label>
+                    {{ form_widget(form.phone, {'attr': {'class': 'input-p-modern', 'placeholder': '+216 ...'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.phone) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Service / Guichet Assigné</label>
+                {{ form_widget(form.serviceId, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.serviceId) }}</div>
+            </div>
+
+            <h3 class="form-section-title-p" style="margin-top: 40px;">
+                <i class="ri-lock-password-line" style="color: var(--primary);"></i> Identifiants de Sécurité
+            </h3>
+            
+            <div class="input-group-modern">
+                <label class="label-modern">Mot de passe initial</label>
+                {% if form.plainPassword.first is defined %}
+                    {{ form_widget(form.plainPassword.first, {'attr': {'class': 'input-p-modern', 'placeholder': '••••••••'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.plainPassword.first) }}</div>
+                {% else %}
+                    {{ form_widget(form.plainPassword, {'attr': {'class': 'input-p-modern', 'placeholder': '••••••••'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.plainPassword) }}</div>
+                {% endif %}
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('receptionists_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-checkbox-circle-line"></i> Créer le collaborateur
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

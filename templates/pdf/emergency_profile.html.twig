@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Profil Santé d'Urgence</title>
+    <style>
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #1e293b;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            padding: 20px;
+        }
+        .header {
+            border-bottom: 3px solid #ef4444;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: table;
+            width: 100%;
+        }
+        .header-text {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ef4444;
+            margin: 0;
+        }
+        .patient-info {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .alert-box {
+            background-color: #fef2f2;
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .alert-item {
+            margin-bottom: 5px;
+        }
+        .alert-label {
+            font-weight: bold;
+            color: #b91c1c;
+        }
+        .alert-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ef4444;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            text-align: left;
+            background-color: #f8fafc;
+            padding: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .footer {
+            margin-top: 50px;
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-text">
+                <p class="header-title">PROFIL SANTÉ D'URGENCE</p>
+                <p style="margin: 5px 0; font-size: 16px;">Généré le {{ date|date('d/m/Y à H:i') }}</p>
+            </div>
+        </div>
+
+        <div class="patient-info">
+            <h1 style="margin: 0;">{{ patient.fullName }}</h1>
+            <p style="margin: 5px 0;">
+            <p style="margin: 5px 0;">
+                <strong>Date de naissance :</strong>
+                {% if patient.patientRecord and patient.patientRecord.dateOfBirth %}
+                    {{ patient.patientRecord.dateOfBirth|date('d/m/Y') }}
+                    {% if age %}({{ age }} ans){% endif %}
+                {% else %}
+                    N/A
+                {% endif %}
+            </p>
+            <p style="margin: 5px 0;"><strong>Adresse :</strong> {{ patient.patientRecord ? patient.patientRecord.address|default('N/A') : 'N/A' }}</p>
+        </div>
+
+        <div class="alert-box">
+            <div class="alert-item">
+                <span class="alert-label">GROUPE SANGUIN :</span>
+                <span class="alert-value">{{ patient.patientRecord ? patient.patientRecord.bloodType|default('NON SPÉCIFIÉ') : 'NON SPÉCIFIÉ' }}</span>
+            </div>
+            <div class="alert-item" style="margin-top: 10px;">
+                <span class="alert-label">ALLERGIES :</span>
+                <p style="margin: 5px 0; font-weight: bold; font-size: 16px; color: #b91c1c;">
+                    {{ patient.patientRecord ? patient.patientRecord.allergies|default('AUCUNE ALLERGIE CONNUE') : 'AUCUNE ALLERGIE CONNUE' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="section-title">Contact d'Urgence</div>
+        <p>
+            <strong>Nom :</strong> {{ patient.patientRecord ? patient.patientRecord.emergencyContact|default('N/A') : 'N/A' }}<br>
+            <strong>Téléphone :</strong> {{ patient.patientRecord ? patient.patientRecord.emergencyContact|default('N/A') : 'N/A' }}
+        </p>
+
+        <div class="section-title">Médicaments Actuels</div>
+        {% if prescriptions is not empty %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Médicament</th>
+                        <th>Dosage / Instructions</th>
+                        <th>Date de début</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prescriptions %}
+                        <tr>
+                            <td><strong>{{ p.medication }}</strong></td>
+                            <td>{{ p.dosage }} {{ p.instructions }}</td>
+                            <td>{{ p.issuedAt|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Aucun médicament en cours enregistré.</p>
+        {% endif %}
+
+        <div class="section-title">Équipe Médicale</div>
+        {% if patient.patientRecord and patient.patientRecord.doctors is not empty %}
+            <ul>
+                {% for doctorProfile in patient.patientRecord.doctors %}
+                    <li>
+                        <strong>Dr. {{ doctorProfile.user.fullName }}</strong> ({{ doctorProfile.specialization }})
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Aucun médecin traitant assigné.</p>
+        {% endif %}
+
+        <div class="footer">
+            Document confidentiel — Système Hospitalier SmartCare. <br>
+            En cas d'urgence, contactez immédiatement les services de secours.
+        </div>
+    </div>
+</body>
+</html>

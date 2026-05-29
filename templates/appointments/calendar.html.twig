@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Appointment Calendar - SmartCare{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div class="page-title"><i class="ri-calendar-event-line"></i> Appointment Calendar</div>
+    <div class="actions">
+        <a href="{{ path('appointments_index') }}" class="btn btn-secondary">📋 List View</a>
+        {% if is_granted('ROLE_DOCTOR') %}
+            <a href="{{ path('appointments_new') }}" class="btn btn-primary"><i class="ri-add-line"></i> New Appointment</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card calendar-container">
+    <div id="calendar"></div>
+</div>
+
+<!-- FullCalendar 6 -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const calendarEl = document.getElementById('calendar');
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: '{{ path('appointments_api_events') }}',
+            eventClick: function(info) {
+                if (info.event.url) {
+                    event.preventDefault();
+                    window.location.href = info.event.url;
+                } else {
+                    alert('Appointment: ' + info.event.title + '\nStatus: ' + info.event.extendedProps.status + '\nDoctor: ' + info.event.extendedProps.doctor);
+                }
+            },
+            themeSystem: 'standard',
+            height: 'auto',
+            nowIndicator: true,
+            dayMaxEvents: true,
+            eventTimeFormat: {
+                hour: '2-digit',
+                minute: '2-digit',
+                meridiem: false
+            }
+        });
+        calendar.render();
+    });
+</script>
+
+<style>
+    .calendar-container {
+        padding: 2rem;
+        background: var(--surface);
+    }
+    #calendar {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    /* Custom Styling for FullCalendar to match SmartCare */
+    .fc { --fc-border-color: var(--border); --fc-button-bg-color: var(--primary); --fc-button-border-color: var(--primary); }
+    .fc .fc-button-primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
+    .fc .fc-active { background-color: var(--primary-hover) !important; }
+    
+    .fc-event { cursor: pointer; padding: 2px 5px; border-radius: 4px; border: none; }
+    .event-status-pending { background-color: #fef3c7 !important; color: #b45309 !important; border-left: 3px solid #f59e0b !important; }
+    .event-status-confirmed { background-color: #dbeafe !important; color: #1d4ed8 !important; border-left: 3px solid #3b82f6 !important; }
+    .event-status-completed { background-color: #d1fae5 !important; color: #047857 !important; border-left: 3px solid #10b981 !important; }
+    .event-status-cancelled { background-color: #fee2e2 !important; color: #b91c1c !important; border-left: 3px solid #ef4444 !important; }
+    
+    .fc-toolbar-title { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--text-main); }
+</style>
+{% endblock %}

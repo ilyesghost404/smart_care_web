@@ -1,0 +1,12 @@
+<div class="stat-card" style="{{ style|default('') }}">
+    <div class="stat-card-icon-container" style="background-color: {{ bg_color|default('var(--primary-light)') }};">
+        <i class="{{ icon }} stat-card-icon" style="color: {{ icon_color|default('var(--primary)') }};"></i>
+    </div>
+    <div class="vbox gap-1">
+        <span class="stat-value" id="stat-val-{{ title|lower|replace({' ': '-'}) }}">{{ value }}</span>
+        <span class="stat-title">{{ title }}</span>
+        {% if subtitle is defined and subtitle %}
+            <span class="stat-subtitle" id="stat-sub-{{ title|lower|replace({' ': '-'}) }}" style="font-size: 11px; font-weight: 600; color: var(--text-muted); opacity: 0.8;">{{ subtitle }}</span>
+        {% endif %}
+    </div>
+</div>

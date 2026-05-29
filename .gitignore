@@ -8,3 +8,15 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> jetbrains/phpstorm ###
+.idea/
+###< jetbrains/phpstorm ###
+
+###> custom ###
+/scratch/
+/temp/
+*.log
+###< custom ###
+.env
+.env

@@ -1,0 +1,174 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipe Médicale - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .doctors-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .doctors-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .doctors-hero h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+        .doctors-hero p { font-size: 1rem; opacity: 0.8; margin: 4px 0 0; }
+
+        .btn-add-p {
+            background: white;
+            color: var(--dark-blue);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .btn-add-p:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+
+        .doctor-grid-p {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .doctor-card-p {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .doctor-card-p:hover { transform: translateY(-5px); border-color: var(--dark-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.05); }
+
+        .doc-avatar-p {
+            width: 56px; height: 56px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .doc-name { display: block; font-size: 1.1rem; font-weight: 900; color: #1e293b; }
+        .doc-spec { display: block; font-size: 13px; color: #64748b; font-weight: 600; margin-top: 2px; }
+
+        .doc-info-strip {
+            margin-top: 16px;
+            padding: 12px 0;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .license-badge {
+            background: #f8fafc;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+
+        .doc-actions-p {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-doc-edit {
+            flex: 1;
+            background: #f1f5f9;
+            color: #475569;
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .btn-doc-edit:hover { background: #e2e8f0; color: #1e293b; }
+
+        .btn-doc-del {
+            width: 44px;
+            height: 44px;
+            background: #fef2f2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-doc-del:hover { background: #fee2e2; transform: rotate(10deg); }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="doctors-page">
+    
+    <section class="doctors-hero">
+        <div>
+            <h1>Gestion des Praticiens</h1>
+            <p>Pilotez l'équipe médicale et les spécialisations de votre centre.</p>
+        </div>
+        <a href="{{ path('doctor_profiles_new') }}" class="btn-add-p">
+            <i class="ri-user-add-line"></i> Ajouter Médecin
+        </a>
+    </section>
+
+    <div class="doctor-grid-p">
+        {% for d in doctors %}
+            <div class="doctor-card-p">
+                <div class="doc-avatar-p">{{ d.user.fullName|slice(0, 1)|upper }}</div>
+                <span class="doc-name">Dr. {{ d.user.fullName }}</span>
+                <span class="doc-spec">{{ d.specialization }}</span>
+                
+                <div class="doc-info-strip">
+                    <span class="license-badge">LIC: {{ d.licenseNumber }}</span>
+                    <i class="ri-checkbox-circle-line" style="color: #10b981; font-size: 18px;"></i>
+                </div>
+
+                <div class="doc-actions-p">
+                    <a href="{{ path('doctor_profiles_edit', {id: d.id}) }}" class="btn-doc-edit">Modifier profil</a>
+                    <a href="{{ path('doctor_profiles_delete', {id: d.id}) }}" class="btn-doc-del" onclick="return confirm('Êtes-vous sûr(e) de vouloir supprimer ce profil ?')">
+                        <i class="ri-delete-bin-line"></i>
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px; background: white; border-radius: 32px; color: #94a3b8;">
+                <i class="ri-stethoscope-line" style="font-size: 64px; opacity: 0.3; margin-bottom: 20px; display: block;"></i>
+                <h4 style="margin: 0; font-weight: 800; color: #1e293b;">Aucun médecin actif</h4>
+                <p style="font-size: 14px; margin-top: 8px;">Veuillez ajouter un premier profil médical pour commencer.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

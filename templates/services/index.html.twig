@@ -1,0 +1,173 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Services - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .services-page {
+            padding: 32px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .services-hero {
+            background: var(--dark-blue);
+            border-radius: 28px;
+            padding: 32px 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .services-hero h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+        .services-hero p { font-size: 1rem; opacity: 0.8; margin: 4px 0 0; }
+
+        .btn-add-p {
+            background: white;
+            color: var(--dark-blue);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .btn-add-p:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+
+        .service-grid-p {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .service-card-p {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-card-p:hover { transform: translateY(-5px); border-color: var(--dark-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.05); }
+
+        .srv-icon-p {
+            width: 52px; height: 52px;
+            background: #eff6ff;
+            color: var(--dark-blue);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .srv-name { display: block; font-size: 1.1rem; font-weight: 900; color: #1e293b; }
+        .srv-meta { display: flex; gap: 12px; margin-top: 8px; font-size: 13px; color: #64748b; font-weight: 700; }
+
+        .status-badge-p {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 12px;
+        }
+        .status-active { background: #ecfdf5; color: #059669; }
+        .status-inactive { background: #f1f5f9; color: #64748b; }
+
+        .srv-actions-p {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-srv-p {
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-assign { background: #eff6ff; color: #1d4ed8; }
+        .btn-edit { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+        .btn-del { background: none; border: none; color: #ef4444; cursor: pointer; padding: 0; margin-left: auto; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="services-page">
+    
+    <section class="services-hero">
+        <div>
+            <h1>Catalogue des Services</h1>
+            <p>{% if is_admin %}Configuration et tarification des prestations médicales.{% else %}Consultez les services que vous proposez.{% endif %}</p>
+        </div>
+        {% if is_admin %}
+        <a href="{{ path('services_new') }}" class="btn-add-p">
+            <i class="ri-add-line"></i> Nouveau Service
+        </a>
+        {% endif %}
+    </section>
+
+    <div class="service-grid-p">
+        {% for service in services %}
+            <div class="service-card-p">
+                <div class="srv-icon-p"><i class="ri-stethoscope-line"></i></div>
+                <span class="srv-name">{{ service.name }}</span>
+                
+                <div class="srv-meta">
+                    <span><i class="ri-time-line"></i> {{ service.durationMinutes }} min</span>
+                    <span><i class="ri-price-tag-3-line"></i> {{ service.price }} DT</span>
+                </div>
+
+                <div>
+                    {% if service.active %}
+                        <span class="status-badge-p status-active">Service Actif</span>
+                    {% else %}
+                        <span class="status-badge-p status-inactive">Suspendu</span>
+                    {% endif %}
+                </div>
+
+                {% if is_admin %}
+                    <div class="srv-actions-p">
+                        <a href="{{ path('services_assign', {'id': service.id}) }}" class="btn-srv-p btn-assign">Assigner</a>
+                        <a href="{{ path('services_edit', {'id': service.id}) }}" class="btn-srv-p btn-edit">Modifier</a>
+                        <form method="post" action="{{ path('services_delete', {'id': service.id}) }}" onsubmit="return confirm('Supprimer ce service ?');" style="margin:0; margin-left: auto;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ service.id) }}">
+                            <button type="submit" class="btn-del" title="Supprimer">
+                                <i class="ri-delete-bin-line" style="font-size: 18px;"></i>
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px; background: white; border-radius: 32px; color: #94a3b8;">
+                <i class="ri-hospital-line" style="font-size: 64px; opacity: 0.3; margin-bottom: 20px; display: block;"></i>
+                <h4 style="margin: 0; font-weight: 800; color: #1e293b;">Aucun service configuré</h4>
+                <p style="font-size: 14px; margin-top: 8px;">Créez votre catalogue de soins pour commencer.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

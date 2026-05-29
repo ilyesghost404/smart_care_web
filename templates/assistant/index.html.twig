@@ -1,0 +1,644 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assistant Intelligent — SmartCare{% endblock %}
+
+{% block stylesheets %}
+<style>
+    :root {
+        --assistant-bg: #fdfdfd;
+        --chat-bubble-bot: #ffffff;
+        --chat-bubble-user: var(--primary);
+        --chat-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+        --glass-bg: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.3);
+    }
+
+    .assistant-page {
+        min-height: calc(100vh - 100px);
+        background: linear-gradient(135deg, #f6f9fc 0%, #edf2f7 100%);
+        padding: 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .assistant-container {
+        width: 100%;
+        max-width: 1000px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 24px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--chat-shadow);
+        height: 80vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .assistant-header {
+        padding: 20px 32px;
+        background: white;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .assistant-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.25);
+    }
+
+    .assistant-status-dot {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 12px;
+        height: 12px;
+        background: #22c55e;
+        border: 2px solid white;
+        border-radius: 50%;
+    }
+
+    .assistant-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+
+    .assistant-subtitle {
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    /* --- Chat History --- */
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        background: transparent;
+        scroll-behavior: smooth;
+    }
+
+    .chat-bubble {
+        display: flex;
+        gap: 16px;
+        max-width: 80%;
+        animation: bubbleFade 0.4s ease-out backwards;
+    }
+
+    @keyframes bubbleFade {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .chat-bubble.bot { align-self: flex-start; }
+    .chat-bubble.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .chat-bubble-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .chat-bubble.user .chat-bubble-avatar {
+        background: rgba(var(--primary-rgb), 0.1);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .chat-bubble-content {
+        background: white;
+        padding: 16px 20px;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        font-size: 0.95rem;
+        color: #334155;
+        line-height: 1.6;
+        position: relative;
+    }
+
+    .chat-bubble.bot .chat-bubble-content {
+        border-top-left-radius: 4px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .chat-bubble.user .chat-bubble-content {
+        background: var(--primary);
+        color: white;
+        border-top-right-radius: 4px;
+        box-shadow: 0 4px 15px rgba(var(--primary-rgb), 0.2);
+    }
+
+    /* --- Input Area --- */
+    .chat-input-area {
+        padding: 24px 32px;
+        background: white;
+        border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .chat-input-wrapper {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .chat-input-wrapper:focus-within {
+        background: white;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
+    }
+
+    .chat-input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 8px 4px;
+        font-size: 0.95rem;
+        color: #1e293b;
+        resize: none;
+        max-height: 150px;
+        font-family: inherit;
+    }
+
+    .chat-input:focus { outline: none; }
+
+    .chat-send-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .chat-send-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+    .mic-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #64748b;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .mic-btn:hover { background: #e2e8f0; color: var(--primary); }
+
+    /* Quick Replies */
+    .quick-replies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .quick-reply-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .quick-reply-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    /* Analysis Cards */
+    .analysis-actions {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-send-doctor, .btn-book-appointment {
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-send-doctor {
+        background: rgba(var(--primary-rgb), 0.1);
+        color: var(--primary);
+    }
+
+    .btn-send-doctor.emergency {
+        background: #fff1f2;
+        color: #e11d48;
+    }
+
+    .btn-book-appointment {
+        background: #f0fdf4;
+        color: #16a34a;
+        text-decoration: none;
+    }
+
+    .btn-send-doctor:hover, .btn-book-appointment:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.95);
+    }
+
+    .btn-listen {
+        background: #f1f5f9;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        cursor: pointer;
+        margin-top: 8px;
+        transition: 0.2s;
+    }
+
+    .btn-listen:hover { background: var(--primary); color: white; }
+
+    /* Lang Selector */
+    .lang-selector {
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 12px;
+        display: flex;
+        gap: 4px;
+    }
+
+    .lang-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        cursor: pointer;
+    }
+
+    .lang-btn.active {
+        background: white;
+        color: var(--primary);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="assistant-page">
+    <div class="assistant-container">
+        {# --- Header --- #}
+        <div class="assistant-header">
+            <div class="assistant-header-info">
+                <div class="assistant-avatar">
+                    <i class="ri-robot-2-line"></i>
+                    <span class="assistant-status-dot"></span>
+                </div>
+                <div>
+                    <h2 class="assistant-title">SmartCare AI</h2>
+                    <span class="assistant-subtitle">Assistant clinique intelligent</span>
+                </div>
+            </div>
+            <div class="assistant-header-actions">
+                <div class="lang-selector">
+                    <button class="lang-btn active" onclick="setLanguage('fr-FR')" data-lang="fr-FR">🇫🇷 FR</button>
+                    <button class="lang-btn" onclick="setLanguage('en-US')" data-lang="en-US">🇺🇸 EN</button>
+                    <button class="lang-btn" onclick="setLanguage('ar-TN')" data-lang="ar-TN">🇹🇳 TN</button>
+                </div>
+                <button class="btn-assistant-action" onclick="clearChat()" title="Effacer l'historique">
+                    <i class="ri-delete-bin-line"></i>
+                </button>
+            </div>
+        </div>
+
+        {# --- Chat History --- #}
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-bubble bot">
+                <div class="chat-bubble-avatar"><i class="ri-robot-2-line"></i></div>
+                <div class="chat-bubble-content">
+                    <p>👋 Bonjour <strong>{{ app.user.firstName }}</strong> ! Décrivez-moi vos symptômes...</p>
+                    <div class="quick-replies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('J\'ai mal à la tête depuis 3 jours')">🤕 Mal de tête</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('J\'ai des douleurs à la poitrine')">💔 Douleur thoracique</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Mon enfant a de la fièvre')">🤒 Fièvre enfant</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('J\'ai des problèmes de peau')">🩹 Problème de peau</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('J\'ai mal au ventre avec des nausées')">🤢 Douleurs abdominales</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('J\'ai des vertiges')">😵 Vertiges</button>
+                    </div>
+                </div>
+            </div>
+
+            {% for msg in messages %}
+                <div class="chat-bubble {{ msg.role }}">
+                    <div class="chat-bubble-avatar">
+                        {% if msg.role == 'user' %}
+                            <span>{{ app.user.firstName|slice(0,1)|upper }}</span>
+                        {% else %}
+                            <i class="ri-robot-2-line"></i>
+                        {% endif %}
+                    </div>
+                    <div class="chat-bubble-content">
+                        {{ msg.content|nl2br }}
+                        {% if msg.role == 'bot' %}
+                            <button class="btn-listen" onclick="speakText(this, `{{ msg.content|e('js') }}`)"><i class="ri-volume-up-line"></i></button>
+                            
+                            {% if msg.metadata and msg.metadata.matches is defined and msg.metadata.matches|length > 0 %}
+                                <div class="analysis-actions">
+                                    <button class="btn-send-doctor {% if msg.metadata.is_emergency %}emergency{% endif %}"
+                                            onclick="sendToDoctor('{{ msg.content|e('js') }}', '{{ msg.metadata.top_specialization|default('') }}', {{ msg.metadata.max_urgency|default(0) }}, {{ msg.metadata.is_emergency|default(false) ? 'true' : 'false' }}, event)">
+                                        <i class="ri-stethoscope-line"></i>
+                                        {{ msg.metadata.is_emergency ? '🚨 Envoyer en URGENCE' : 'Envoyer au médecin' }}
+                                    </button>
+                                    <a href="{{ path('appointments_new') }}" class="btn-book-appointment">
+                                        <i class="ri-calendar-todo-line"></i> Prendre rendez-vous
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {# Voice UI Overlay #}
+        <div id="voiceVisualizer" class="voice-visualizer">
+            <div style="width:12px; height:12px; background:#ef4444; border-radius:50%; animation: pulse-red 1s infinite;"></div>
+            <span id="visualizerStatus">Je vous écoute...</span>
+        </div>
+
+        {# --- Input Area --- #}
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <button class="mic-btn" id="micBtn" onclick="toggleSpeech()">
+                    <i class="ri-mic-line"></i>
+                </button>
+                <textarea id="chatInput" class="chat-input" placeholder="Décrivez vos symptômes ici..." rows="1" onkeydown="handleInputKey(event)"></textarea>
+                <button class="chat-send-btn" onclick="sendMessage()" id="sendBtn">
+                    <i class="ri-send-plane-2-fill"></i>
+                </button>
+            </div>
+            <span class="chat-disclaimer">
+                <i class="ri-information-line"></i> Cet assistant ne remplace pas un avis médical.
+            </span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const micBtn = document.getElementById('micBtn');
+const voiceVisualizer = document.getElementById('voiceVisualizer');
+const visualizerStatus = document.getElementById('visualizerStatus');
+
+let currentLang = 'fr-FR';
+let recognition = null;
+let isRecording = false;
+
+// --- RECOGNITION LOGIC ---
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micBtn.innerHTML = '<i class="ri-mic-fill"></i>';
+        voiceVisualizer.classList.add('active');
+        visualizerStatus.textContent = currentLang === 'ar-TN' ? 'E7ki tawa...' : 'Écoute en cours...';
+    };
+
+    recognition.onresult = (event) => {
+        let finalStr = '';
+        let interimStr = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) finalStr += event.results[i][0].transcript;
+            else interimStr += event.results[i][0].transcript;
+        }
+        chatInput.value = (chatInput.dataset.preVoice || '') + finalStr + interimStr;
+        autoResizeInput();
+    };
+
+    recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') alert("Micro désactivé. Veuillez l'autoriser.");
+        if (e.error !== 'no-speech') stopRecordingUI();
+    };
+
+    recognition.onend = () => {
+        if (isRecording) { try { recognition.start(); } catch(e) {} }
+        else { stopRecordingUI(); }
+    };
+}
+
+function stopRecordingUI() {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    micBtn.innerHTML = '<i class="ri-mic-line"></i>';
+    voiceVisualizer.classList.remove('active');
+    delete chatInput.dataset.preVoice;
+}
+
+function toggleSpeech() {
+    if (isRecording) {
+        isRecording = false;
+        recognition.stop();
+        stopRecordingUI();
+    } else {
+        window.speechSynthesis.cancel();
+        chatInput.dataset.preVoice = chatInput.value ? chatInput.value + ' ' : '';
+        recognition.lang = currentLang;
+        recognition.start();
+    }
+}
+
+// --- CORE LOGIC ---
+function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    chatInput.placeholder = (lang === 'ar-TN') ? 'Ektib walla e7ki lehna...' : 'Décrivez vos symptômes...';
+}
+
+function speakText(btn, text) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = (currentLang === 'ar-TN') ? 'ar-SA' : currentLang;
+    window.speechSynthesis.speak(utterance);
+}
+
+function handleInputKey(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function sendQuickReply(text) {
+    chatInput.value = text;
+    sendMessage();
+}
+
+function autoResizeInput() {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+}
+chatInput.addEventListener('input', autoResizeInput);
+
+async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    
+    if (isRecording) { isRecording = false; recognition.stop(); stopRecordingUI(); }
+
+    chatInput.value = '';
+    autoResizeInput();
+    
+    addBubble('user', text);
+    const typing = addTypingIndicator();
+
+    try {
+        const response = await fetch('{{ path("assistant_analyze") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        });
+        const data = await response.json();
+        typing.remove();
+        addBubble('bot', data.response, data);
+    } catch (e) {
+        typing.remove();
+        addBubble('bot', '❌ Erreur de connexion.');
+    }
+}
+
+function addBubble(role, content, data = null) {
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble ' + role;
+    
+    let actionsHtml = '';
+    if (role === 'bot' && data && data.matches && data.matches.length > 0) {
+        actionsHtml = `
+            <div class="analysis-actions">
+                <button class="btn-send-doctor ${data.is_emergency ? 'emergency' : ''}" 
+                        onclick="sendToDoctor(\`${data.response.replace(/`/g, '\\`')}\`, '${data.top_specialization || ''}', ${data.max_urgency || 0}, ${data.is_emergency}, event)">
+                    <i class="ri-stethoscope-line"></i> ${data.is_emergency ? '🚨 Envoyer en URGENCE' : 'Envoyer au médecin'}
+                </button>
+                <a href="{{ path('appointments_new') }}" class="btn-book-appointment">
+                    <i class="ri-calendar-todo-line"></i> Prendre rendez-vous
+                </a>
+            </div>
+        `;
+    }
+
+    bubble.innerHTML = `
+        <div class="chat-bubble-avatar">${role === 'user' ? '<span>{{ app.user.firstName|slice(0,1)|upper }}</span>' : '<i class="ri-robot-2-line"></i>'}</div>
+        <div class="chat-bubble-content">
+            ${content.replace(/\n/g, '<br>')}
+            ${role === 'bot' ? `<button class="btn-listen" onclick="speakText(this, \`${content.replace(/`/g, '\\`')}\`)"><i class="ri-volume-up-line"></i></button>` : ''}
+            ${actionsHtml}
+        </div>
+    `;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return bubble;
+}
+
+function addTypingIndicator() {
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble bot';
+    bubble.innerHTML = `<div class="chat-bubble-content">Chargement...</div>`;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return bubble;
+}
+
+async function sendToDoctor(symptoms, specialization, urgency, isEmergency, event) {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Envoi...';
+
+    try {
+        const response = await fetch('{{ path("assistant_send_to_doctor") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ symptoms, specialization, urgency, is_emergency: isEmergency })
+        });
+        const data = await response.json();
+        if (data.success) {
+            addBubble('bot', data.confirmation_text);
+            btn.innerHTML = '<i class="ri-check-line"></i> Envoyé';
+        }
+    } catch (err) { alert('Erreur'); btn.disabled = false; }
+}
+
+async function clearChat() {
+    if (!confirm('Effacer l\'historique ?')) return;
+    await fetch('{{ path("assistant_clear") }}', { method: 'POST' });
+    window.location.reload();
+}
+</script>
+{% endblock %}

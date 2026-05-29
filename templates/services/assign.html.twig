@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assigner Service - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Assigner la Prestation</h1>
+        <p>Déterminez quels praticiens sont qualifiés pour offrir le service : <strong>{{ service.name }}</strong>.</p>
+    </section>
+
+    <div class="modern-card-container" style="max-width: 700px;">
+        
+        <h3 class="form-section-title-p">
+            <i class="ri-user-star-line" style="color: var(--primary);"></i> Assignation du Personnel
+        </h3>
+
+        {{ form_start(form) }}
+
+        <div class="input-group-modern">
+            <label class="label-modern">Liste des Médecins Certifiés</label>
+            {{ form_widget(form.doctors, {'attr': {'class': 'input-p-modern select2'}}) }}
+            <div class="text-danger-modern">{{ form_errors(form.doctors) }}</div>
+            <small style="display: block; margin-top: 8px; color: #64748b; font-style: italic;">
+                Vous pouvez sélectionner plusieurs médecins en tapant leurs noms.
+            </small>
+        </div>
+
+        <div class="modern-form-footer">
+            <a href="{{ path('services_index') }}" class="btn-modern-cancel">Annuler</a>
+            <button type="submit" class="btn-modern-save">
+                <i class="ri-check-double-line"></i> Mettre à jour les Assignations
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

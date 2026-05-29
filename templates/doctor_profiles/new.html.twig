@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Profil Médecin - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <h1>Créer un Profil Médecin</h1>
+        <p>Délivrez les autorisations cliniques en liant un compte utilisateur à une spécialité.</p>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-user-heart-line" style="color: var(--primary);"></i> Liaison de Praticien
+            </h3>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Sélectionner l'Utilisateur</label>
+                {{ form_widget(form.user, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.user) }}</div>
+                <small style="display: block; margin-top: 8px; color: #64748b; font-style: italic;">Seuls les comptes possédant le rôle ROLE_DOCTOR apparaissent ici.</small>
+            </div>
+
+            <h3 class="form-section-title-p" style="margin-top: 40px;">
+                <i class="ri-government-line" style="color: var(--primary);"></i> Compétences & Certification
+            </h3>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Spécialisation Médicale</label>
+                {{ form_widget(form.specialization, {'attr': {'class': 'input-p-modern', 'placeholder': 'Ex: Cardiologie, Chirurgie...'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.specialization) }}</div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Numéro de Licence / Ordre</label>
+                {{ form_widget(form.licenseNumber, {'attr': {'class': 'input-p-modern', 'placeholder': 'Numéro officiel d\'exercice...'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.licenseNumber) }}</div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('doctor_profiles_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-checkbox-circle-line"></i> Valider le Profil
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

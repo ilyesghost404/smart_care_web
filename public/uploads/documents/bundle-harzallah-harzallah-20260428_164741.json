@@ -1,0 +1,39 @@
+{
+    "patient_name": "haitham harzallah",
+    "doctor_name": "chayma harzallah",
+    "generated_at": "2026-04-28T16:47:40+00:00",
+    "records": [
+        {
+            "created_at": "27/04/2026 18:57",
+            "diagnosis": "labes",
+            "notes": "kaahha"
+        },
+        {
+            "created_at": "27/04/2026 18:43",
+            "diagnosis": "-",
+            "notes": "Fiche créée automatiquement lors de l'assignation du patient au service."
+        }
+    ],
+    "prescriptions": [
+        {
+            "issued_at": "27/04/2026",
+            "medication": "doliprane",
+            "dosage": "kol nhar",
+            "instructions": "dimaaa"
+        }
+    ],
+    "documents": [
+        {
+            "created_at": "28/04/2026 16:47",
+            "file_name": "Bundle_Medical_HARZALLAH_28-04-2026.pdf",
+            "mime_type": "application/pdf",
+            "status": "REVIEWED"
+        },
+        {
+            "created_at": "28/04/2026 16:26",
+            "file_name": "Bundle_Medical_HARZALLAH_28-04-2026.pdf",
+            "mime_type": "application/pdf",
+            "status": "REVIEWED"
+        }
+    ]
+}

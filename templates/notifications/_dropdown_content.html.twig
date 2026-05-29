@@ -1,0 +1,48 @@
+<div class="dropdown-header">
+    <span>Notifications</span>
+    {% if unread_count > 0 %}
+        <span class="badge badge-primary">{{ unread_count }}</span>
+    {% endif %}
+</div>
+
+<div class="dropdown-items">
+    {% for n in notifications %}
+        <a href="{{ path('notifications_redirect', {'id': n.id}) }}" 
+           class="dropdown-item {% if not n.isRead %}unread{% endif %}">
+            <div class="notif-title">{{ n.title }}</div>
+            <div class="notif-time">{{ n.createdAt|date('M d, H:i') }}</div>
+        </a>
+    {% else %}
+        <div class="dropdown-item empty">No notifications</div>
+    {% endfor %}
+</div>
+
+<div class="dropdown-footer">
+    <a href="{{ path('notifications_index') }}">View all notifications</a>
+</div>
+
+<style>
+.dropdown-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+.dropdown-items { max-height: 350px; overflow-y: auto; }
+.dropdown-item {
+    display: block;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.2s;
+}
+.dropdown-item:hover { background: rgba(59, 130, 246, 0.05); }
+.dropdown-item.unread { background: rgba(59, 130, 246, 0.03); border-left: 3px solid var(--primary); }
+.notif-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.25rem; }
+.notif-time { font-size: 0.75rem; color: var(--text-muted); }
+.dropdown-footer { padding: 0.75rem; text-align: center; border-top: 1px solid var(--border); }
+.dropdown-footer a { font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 500; }
+</style>

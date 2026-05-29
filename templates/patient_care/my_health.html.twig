@@ -1,0 +1,404 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Dossier Santé - SmartCare{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .health-hub-page {
+            background: #f8fafc;
+            min-height: calc(100vh - 100px);
+            padding: 3rem 2rem;
+        }
+
+        .hub-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hub-header {
+            background: linear-gradient(135deg, #395886 0%, #2c4a75 50%, #1e3a5f 100%);
+            border-radius: 32px;
+            padding: 50px;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(57, 88, 134, 0.2);
+        }
+
+        .hub-header::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .hub-header::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: 30%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 50%;
+        }
+
+        .hub-header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: -0.04em;
+        }
+
+        .hub-header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            margin-top: 10px;
+            max-width: 600px;
+            font-weight: 500;
+        }
+
+        .hub-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        @media (max-width: 1200px) {
+            .hub-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 800px) {
+            .hub-grid { grid-template-columns: 1fr; }
+        }
+
+        .hub-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hub-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            border-color: #e2e8f0;
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 24px;
+        }
+
+        .icon-blue { background: #f0f4fa; color: #395886; }
+        .icon-red { background: #fff1f2; color: #e11d48; }
+        .icon-indigo { background: #eef2ff; color: #4f46e5; }
+        .icon-emerald { background: #ecfdf5; color: #059669; }
+
+        .hub-card h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 0 0 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .hub-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* Emergency Button - Refined with Subtle Pulse */
+        .btn-emergency {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 16px;
+            font-weight: 800;
+            width: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+            animation: emergencyPulse 2.5s ease-in-out infinite;
+            transition: all 0.25s ease;
+            margin-top: auto;
+        }
+
+        @keyframes emergencyPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+            50%  { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .btn-emergency:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.3);
+            filter: brightness(1.08);
+            animation: none;
+        }
+
+        .btn-emergency i {
+            font-size: 18px;
+        }
+
+        /* Prescription List */
+        .presc-item {
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .presc-name { font-weight: 800; color: #1e293b; display: block; }
+        .presc-meta { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+
+        .btn-download-hub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #395886;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-top: 12px;
+        }
+
+        .btn-download-hub:hover { text-decoration: underline; }
+
+        /* PDF Section */
+        .pdf-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .pdf-btn {
+            padding: 14px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .pdf-btn:hover { opacity: 0.9; transform: translateX(5px); }
+
+        .pdf-fr { background: #395886; }
+        .pdf-en { background: #1e293b; }
+        .pdf-ar { background: #059669; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="health-hub-page">
+    <div class="hub-container">
+        
+        <header class="hub-header">
+            <div style="z-index: 1; position: relative;">
+                <h1>{{ 'dashboard.welcome'|trans }}, {{ app.user.firstName }} !</h1>
+                <p>{{ 'dashboard.take_care'|trans }} - {{ 'dashboard.welcome_desc'|trans }}</p>
+            </div>
+        </header>
+
+        <div class="hub-grid">
+            
+            <!-- Urgent: Emergency Card -->
+            <div class="hub-card">
+                <div class="card-icon icon-red"><i class="ri-alarm-warning-fill"></i></div>
+                <h3>{{ 'dashboard.emergency_title'|trans }}</h3>
+                <p>{{ 'dashboard.emergency_desc'|trans }}</p>
+                <button class="btn-emergency" onclick="sendMyLocation()" id="send-location-btn">
+                    <i class="ri-map-pin-2-fill"></i> {{ 'dashboard.send_location'|trans }}
+                </button>
+                <div id="geo-feedback" style="margin-top: 15px; text-align: center; font-size: 13px; font-weight: 700;"></div>
+            </div>
+
+            <!-- Medications -->
+            <div class="hub-card">
+                <div class="card-icon icon-blue"><i class="ri-capsule-line"></i></div>
+                <h3>{{ 'dashboard.my_medications'|trans }}</h3>
+                <p>{{ 'dashboard.prescriptions_sub'|trans }}</p>
+                
+                <div style="flex: 1;">
+                    {% if prescriptions is empty %}
+                        <div style="text-align: center; padding: 20px; color: #94a3b8;">
+                            <i class="ri-inbox-line" style="font-size: 32px; display: block; margin-bottom: 12px;"></i>
+                            {{ 'dashboard.medication_empty'|trans }}
+                        </div>
+                    {% else %}
+                        {% for p in prescriptions|slice(0, 3) %}
+                        <div class="presc-item">
+                            <span class="presc-name">{{ p.medication }}</span>
+                            <span class="presc-meta">{{ p.dosage }} - {{ p.issuedAt|date('d M Y') }}</span>
+                            <a href="{{ path('patient_care_prescription_pdf', {id: p.id}) }}" target="_blank" class="btn-download-hub">
+                                <i class="ri-file-pdf-line"></i> Télécharger
+                            </a>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Emergency Profile -->
+            <div class="hub-card">
+                <div class="card-icon icon-indigo"><i class="ri-heart-pulse-fill"></i></div>
+                <h3>{{ 'dashboard.emergency_profile_title'|trans }}</h3>
+                <p>{{ 'dashboard.emergency_profile_desc'|trans }}</p>
+                <form action="{{ path('patient_care_generate_emergency_profile') }}" method="POST" style="margin-top: auto;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('generate_emergency_profile') }}">
+                    <button type="submit" class="secondary-button" style="width: 100%; padding: 16px; border-radius: 16px; font-weight: 800;">
+                        <i class="ri-file-download-line"></i> {{ 'dashboard.download_emergency_profile'|trans }}
+                    </button>
+                </form>
+            </div>
+
+            <!-- Documents -->
+            <div class="hub-card">
+                <div class="card-icon icon-emerald"><i class="ri-folder-6-fill"></i></div>
+                <h3>{{ 'dashboard.documents'|trans }}</h3>
+                <p>{{ 'dashboard.profile_sub'|trans }}</p>
+                
+                <div style="flex: 1;">
+                    {% if documents is empty %}
+                        <div style="text-align: center; color: #94a3b8;">{{ 'dashboard.empty_documents'|trans }}</div>
+                    {% else %}
+                        {% for d in documents|slice(0, 4) %}
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 12px; background: #f8fafc; border-radius: 12px;">
+                            <i class="ri-file-text-line" style="font-size: 20px; color: #64748b;"></i>
+                            <div style="flex: 1; overflow: hidden;">
+                                <div style="font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ d.fileName }}</div>
+                            </div>
+                            <a href="/uploads/documents/{{ d.filePath }}" target="_blank" style="color: #395886;"><i class="ri-download-cloud-2-line"></i></a>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- PDF Bundle -->
+            <div class="hub-card">
+                <div class="card-icon icon-blue"><i class="ri-file-pdf-2-line"></i></div>
+                <h3>{{ 'dashboard.medical_file_pdf'|trans }}</h3>
+                <p>{{ 'dashboard.medical_file_pdf_desc'|trans }}</p>
+                
+                <div class="pdf-grid" style="margin-top: auto;">
+                    <a href="{{ path('patient_care_my_health_pdf', {lang: 'fr'}) }}" class="pdf-btn pdf-fr">
+                        <span>Français</span> <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="{{ path('patient_care_my_health_pdf', {lang: 'en'}) }}" class="pdf-btn pdf-en">
+                        <span>English</span> <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="{{ path('patient_care_my_health_pdf', {lang: 'ar'}) }}" class="pdf-btn pdf-ar">
+                        <span>العربية</span> <i class="ri-arrow-right-line"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="hub-card" style="background: #f1f5f9; border: 2px dashed #cbd5e1; box-shadow: none;">
+                <div class="card-icon" style="background: #cbd5e1; color: #475569;"><i class="ri-links-line"></i></div>
+                <h3>Accès Rapide</h3>
+                <p>Retrouvez vos outils de suivi en un clic.</p>
+                
+                <div class="vbox gap-3">
+                    <a href="{{ path('patient_care_add_journal') }}" class="primary-button" style="padding: 16px; border-radius: 16px; text-align: center; text-decoration: none;">
+                        <i class="ri-book-line"></i> Mon Journal de Santé
+                    </a>
+                    <a href="{{ path('appointments_new') }}" class="secondary-button" style="padding: 16px; border-radius: 16px; text-align: center; text-decoration: none;">
+                        <i class="ri-calendar-todo-line"></i> Prendre RDV
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        function sendMyLocation() {
+            const btn      = document.getElementById('send-location-btn');
+            const feedback = document.getElementById('geo-feedback');
+
+            if (!navigator.geolocation) {
+                feedback.style.color = '#ef4444';
+                feedback.textContent = 'GPS non supporté';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> ENVOI...';
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    try {
+                        const response = await fetch('{{ path('patient_care_send_location') }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                latitude: lat,
+                                longitude: lng,
+                                _token: '{{ csrf_token('send_location') }}'
+                            })
+                        });
+                        const result = await response.json();
+                        
+                        if (response.ok && result.success) {
+                            feedback.style.color = '#059669';
+                            feedback.textContent = result.message || 'Alerte transmise !';
+                            btn.innerHTML = '<i class="ri-check-line"></i> ENVOYÉ';
+                        } else {
+                            throw new Error(result.message || 'Échec de l\'envoi');
+                        }
+                    } catch (e) {
+                        feedback.style.color = '#ef4444';
+                        feedback.textContent = e.message;
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="ri-map-pin-2-fill"></i> RÉESSAYER';
+                    }
+                },
+                (err) => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="ri-map-pin-2-fill"></i> ENVOYER MA LOCALISATION';
+                    feedback.style.color = '#ef4444';
+                    feedback.textContent = 'GPS Refusé';
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+    </script>
+{% endblock %}

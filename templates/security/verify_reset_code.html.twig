@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VÃ©rification du code - SmartCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('css/aqua.css') }}">
+</head>
+<body>
+    <div class="login-root">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 35px; width: 100%; max-width: 560px;">
+            
+            <!-- Logo Array -->
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                <div class="login-logo-container">
+                    <i class="ri-shield-keyhole-fill login-logo-icon"></i>
+                </div>
+                <div class="login-brand">VÃ‰RIFICATION</div>
+            </div>
+
+            <!-- Login Card -->
+            <div class="login-card">
+                {% if error %}
+                    <div class="alert alert-danger" style="margin-bottom: 25px; font-size: 14px; text-align: center;">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h2 style="font-size: 20px; color: #1e293b; margin-bottom: 10px;">VÃ©rifier le code</h2>
+                    <p style="color: #64748b; font-size: 14px;">Nous avons envoyÃ© un code Ã  6 chiffres Ã  <strong>{{ email }}</strong>.</p>
+                </div>
+
+                <form method="post">
+                    <div style="display: flex; flex-direction: column; gap: 18px; margin-bottom: 25px;">
+                        <div>
+                            <label for="inputCode" class="input-label">Code de vÃ©rification</label>
+                            <input type="text" name="code" id="inputCode" class="login-input" placeholder="000000" pattern="\d{6}" maxlength="6" required autofocus style="text-align: center; letter-spacing: 5px; font-size: 20px;">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; align-items: center;">
+                        <button class="login-action-button" type="submit">
+                            VÃ©rifier
+                        </button>
+                        <a href="{{ path('app_forgot_password') }}" class="text-link-button">Renvoyer le code</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="login-copyright">
+                Â© 2026 SmartCare | Tous droits rÃ©servÃ©s.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

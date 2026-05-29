@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Réceptionniste - SmartCare{% endblock %}
+
+{% block body %}
+<div class="modern-page-container">
+    
+    <section class="modern-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Modifier le Profil</h1>
+                <p>Actualisez les informations de contact ou la filiation de guichet du réceptionniste.</p>
+            </div>
+            <a href="{{ path('receptionists_index') }}" class="btn-modern-cancel" style="background: rgba(255,255,255,0.15); border: none; color: white !important; border-radius: 14px;">
+                <i class="ri-arrow-left-line"></i> Retour
+            </a>
+        </div>
+    </section>
+
+    <div class="modern-card-container">
+        {{ form_start(form) }}
+            
+            <h3 class="form-section-title-p">
+                <i class="ri-user-settings-line" style="color: var(--primary);"></i> Informations du Compte
+            </h3>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Prénom</label>
+                    {{ form_widget(form.first_name, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.first_name) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Nom</label>
+                    {{ form_widget(form.last_name, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.last_name) }}</div>
+                </div>
+            </div>
+
+            <div class="grid-2-col">
+                <div class="input-group-modern">
+                    <label class="label-modern">Email Professionnel</label>
+                    {{ form_widget(form.email, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.email) }}</div>
+                </div>
+                <div class="input-group-modern">
+                    <label class="label-modern">Téléphone</label>
+                    {{ form_widget(form.phone, {'attr': {'class': 'input-p-modern'}}) }}
+                    <div class="text-danger-modern">{{ form_errors(form.phone) }}</div>
+                </div>
+            </div>
+
+            <div class="input-group-modern">
+                <label class="label-modern">Affectation Service</label>
+                {{ form_widget(form.serviceId, {'attr': {'class': 'input-p-modern select2'}}) }}
+                <div class="text-danger-modern">{{ form_errors(form.serviceId) }}</div>
+            </div>
+
+            <div style="margin-top: 32px; padding: 20px; border: 2px dashed #f1f5f9; border-radius: 20px; background: #f8fafc;">
+                <h4 style="font-size: 14px; color: #1e293b; font-weight: 800; margin-bottom: 8px;"><i class="ri-lock-line"></i> Changement de mot de passe</h4>
+                <p style="font-size: 12px; color: #64748b; margin-bottom: 16px; font-weight: 500;">Laissez vide si vous souhaitez conserver le mot de passe actuel du collaborateur.</p>
+                
+                <div class="input-group-modern" style="margin-bottom: 0;">
+                    {% if form.plainPassword.first is defined %}
+                        {{ form_widget(form.plainPassword.first, {'attr': {'class': 'input-p-modern', 'placeholder': 'Nouveau mot de passe'}}) }}
+                        <div class="text-danger-modern">{{ form_errors(form.plainPassword.first) }}</div>
+                    {% else %}
+                        {{ form_widget(form.plainPassword, {'attr': {'class': 'input-p-modern', 'placeholder': 'Nouveau mot de passe'}}) }}
+                        <div class="text-danger-modern">{{ form_errors(form.plainPassword) }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="modern-form-footer">
+                <a href="{{ path('receptionists_index') }}" class="btn-modern-cancel">Annuler</a>
+                <button type="submit" class="btn-modern-save">
+                    <i class="ri-save-line"></i> Sauvegarder modifications
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
